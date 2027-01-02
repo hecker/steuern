@@ -44,6 +44,8 @@ Eine Wohnung kostet 300.000 Euro. 200.000 Euro kommen von der Bank, 121.000 Euro
 
 „Am Ende privat“ rechnet mit 25&nbsp;% plus Soli auf die Ausschüttung. Mit dem Teileinkünfteverfahren auf Antrag ist das Plus 57.573,30 Euro über die Holding und 56.697,52 Euro über die eigene GmbH.
 
+Für wechselnde Gäste statt fester Mieter gibt es den Vergleich zur [Ferienwohnung](/ratgeber/ferienwohnung-privat-oder-gmbh).
+
 Das gilt nur für diese Annahmen. Gerechnet ist mit dem Recht vom 1. Januar 2027, auch für spätere Jahre. Miete und Wert steigen gleichmäßig, Leerstand fehlt, und am Ende wird alles ausgezahlt. Bleibt das Geld in der Firma, zählt die Zeile „Bleibt in der Firma“. Sie ist aber noch nicht privat versteuert.
 
 **Mit deinen Zahlen rechnen:** Das Beispiel kommt aus `pnpm steuern immobilienvergleich beispiel/immobilienvergleich-2027.json`. Preis, Kredit, Miete, Dauer, Steuersatz und Kosten änderst du in der Datei. So ist die [Datei aufgebaut](https://github.com/hecker/steuer/blob/main/docs/immobilienvergleichsdatei.md). Was das Programm nicht kann, steht in [Was geht nicht](https://github.com/hecker/steuer/blob/main/docs/was-geht-nicht.md). Mit einer KI im Terminal hilft die [Anleitung zum Immobilienvergleich](https://github.com/hecker/steuer/blob/main/.agents/skills/immobilienvergleich/SKILL.md).

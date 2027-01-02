@@ -59,7 +59,7 @@ Bis zu einem Hebesatz von 400&nbsp;% kann sich beides ganz ausgleichen. Darüber
 
 **Achtung bei wenig Einkommen:** Angerechnet wird nur gegen die Einkommensteuer, die auf dein Gewerbe entfällt. Ist sie niedriger, verfällt der Rest. Auf später verschieben kannst du ihn nicht.
 
-Bei der GmbH gibt es keine Anrechnung. Sie zahlt im Beispiel zusätzlich 9.000 Euro Körperschaftsteuer und 495 Euro Soli. Daraus folgt noch nicht, welche Form günstiger ist, denn bei der GmbH kommen [Gehalt](/ratgeber/geschaeftsfuehrergehalt-eigene-gmbh) und [Ausschüttung](/ratgeber/gewinn-aus-gmbh-ausschuetten) dazu.
+Bei der GmbH gibt es keine Anrechnung. Sie zahlt im Beispiel zusätzlich 9.000 Euro Körperschaftsteuer und 495 Euro Soli. Daraus folgt noch nicht, welche Form günstiger ist, denn bei der GmbH kommen [Gehalt](/ratgeber/geschaeftsfuehrergehalt-eigene-gmbh) und [Ausschüttung](/ratgeber/gewinn-aus-gmbh-ausschuetten) dazu. Das rechnet der [Vergleich für neue Projekte](/ratgeber/neues-projekt-selbststaendig-gmbh-oder-holding).
 
 ## Wer zahlt und wer erklärt?
 

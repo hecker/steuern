@@ -75,11 +75,30 @@ const { auftrag, grenzen } = texte.en
         <dt lang="de">Steuerbescheid</dt>
         <dd>The tax office’s decision on your return. The program compares the two and shows how long you have to object.</dd>
       </div>
+      <div>
+        <dt>Comparisons</dt>
+        <dd>
+          A holiday flat owned privately, in a <span lang="de">GbR</span> (a simple partnership) or through a company.
+          A new project as a sole trader, with your own company or under a holding. You see what is left after tax and
+          where the result tips.
+        </dd>
+      </div>
+      <div>
+        <dt>Losses and the whole year</dt>
+        <dd>What a loss saves in earlier or later years, and everything you have to file in one year for your job, business and companies.</dd>
+      </div>
+      <div>
+        <dt>Excel, CSV and DATEV format</dt>
+        <dd>
+          Export results as tables. Read your accountant’s bookings and compare them with yours. This has not been tried with real
+          files from an accountant.
+        </dd>
+      </div>
     </dl>
     {
       config.githubSichtbar && (
         <p>
-          EÜR and income tax work for 2025 and 2026, the other parts also for 2027. Each part has its own limits. The <a href={`${config.githubUrl}/blob/main/docs/was-geht-nicht.md`} hreflang="de">full list</a> is
+          EÜR and income tax work for 2025 and 2026, the comparisons for 2027, the other parts for all three years. Each part has its own limits. The <a href={`${config.githubUrl}/blob/main/docs/was-geht-nicht.md`} hreflang="de">full list</a> is
           on GitHub, in German.
         </p>
       )

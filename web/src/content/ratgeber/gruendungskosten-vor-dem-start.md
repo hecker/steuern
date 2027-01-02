@@ -38,7 +38,7 @@ quellen:
 
 - **Heb jede Rechnung auf,** auch aus der Zeit, in der du noch überlegst. Lass sie auf deinen Namen schreiben. Ohne Rechnung bekommst du die [Umsatzsteuer nicht zurück](https://www.gesetze-im-internet.de/ustg_1980/__15.html).
 - **Melde das Jahr der Ausgaben,** auch ohne eine einzige Einnahme: mit Einkommensteuererklärung und EÜR. Willst du Umsatzsteuer zurück, melde auch die. Dafür musst du beim Finanzamt angemeldet sein. Mehr steht im Ratgeber zur [Voranmeldung für Gründer](/ratgeber/umsatzsteuer-voranmeldung-gruender-2027).
-- **Du planst eine GmbH oder UG?** Lies den Abschnitt dazu, bevor du etwas Größeres kaufst.
+- **Du planst eine GmbH oder UG?** Lies den Abschnitt dazu, bevor du etwas Größeres kaufst. Was die Wege übrig lassen, zeigt der [Vergleich für neue Projekte](/ratgeber/neues-projekt-selbststaendig-gmbh-oder-holding).
 
 ## Was zählt als Selbstständiger?
 

@@ -10,7 +10,7 @@ export const feste = {
     titel: `Steuern selbst machen, als Selbstständiger oder kleine Firma | ${config.name}`,
     beschreibung:
       'Ein Werkzeug für Selbstständige, UG und GmbH: Eine KI liest deine Belege, feste Regeln rechnen, du gibst in ELSTER ab. Für Voranmeldung, EÜR und kleine Holding.',
-    geaendert: '2027-01-01',
+    geaendert: '2027-01-02',
   },
   en: {
     pfad: '/en',
@@ -25,8 +25,8 @@ export const feste = {
     name: 'Ratgeber',
     titel: `Ratgeber: Steuern selbst machen, Schritt für Schritt | ${config.name}`,
     beschreibung:
-      'Anleitungen für Selbstständige, GmbH und Privatleute: Umsatzsteuer, EÜR, Holding, Bitcoin, Darlehen, Erbfall. Mit Beispielrechnung und amtlichen Quellen.',
-    geaendert: '2027-01-01',
+      'Anleitungen für Selbstständige, GmbH und Privatleute: Umsatzsteuer, EÜR, Holding, Ferienwohnung, Bitcoin, Erbfall. Mit Beispielrechnung und amtlichen Quellen.',
+    geaendert: '2027-01-02',
   },
   vorlagen: {
     pfad: '/vorlagen',
