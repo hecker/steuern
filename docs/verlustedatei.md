@@ -15,7 +15,7 @@ Fertige Beispiele: [`verluste-2026.json`](../beispiel/verluste-2026.json) (Perso
 | | Einkommensteuer | Körperschaftsteuer | Gewerbesteuer |
 | --- | --- | --- | --- |
 | **Zurück** (Rücktrag) | ins Jahr davor, der Rest ins vorletzte, zusammen höchstens 1 Mio. €, bei gemeinsamer Erklärung 2 Mio. € | ebenso, 1 Mio. € | gibt es nicht |
-| **Nach vorn** (Vortrag) | bis 1 Mio. € Einkünfte im Jahr voll, darüber zu 70 %, bei gemeinsamer Erklärung ab 2 Mio. € | bis 1 Mio. € voll, darüber zu 70 % | bis 1 Mio. € voll, darüber zu 60 % |
+| **Nach vorn** (Vortrag) | bis 1 Mio. € Einkünfte im Jahr voll, darüber zu 70 %, ab 2028 zu 60 %, bei gemeinsamer Erklärung erst ab 2 Mio. € | bis 1 Mio. € voll, darüber zu 70 %, ab 2028 zu 60 % | bis 1 Mio. € voll, darüber zu 60 % |
 | Gesetz | [§ 10d EStG](https://www.gesetze-im-internet.de/estg/__10d.html) | [§ 8 Abs. 1 KStG](https://www.gesetze-im-internet.de/kstg_1977/__8.html) | [§ 10a GewStG](https://www.gesetze-im-internet.de/gewstg/__10a.html) |
 
 - **Ohne Antrag** geht der Verlust zurück, sobald die Erklärung für das Verlustjahr beim Finanzamt ist. Verzichten geht nur ganz.

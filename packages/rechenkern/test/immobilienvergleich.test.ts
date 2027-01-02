@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { IMMOBILIEN_AUSSCHLUESSE, KUERZUNG_FRAGEN, type Immobilienvergleich, berechneImmobilienvergleich } from "../src/index.ts";
+import { euro, pruefeKippgrenze, vorn } from "./kippgrenze-zweitrechnung.ts";
 
 type Felder = Record<string, unknown>;
 const nein = (fragen: object): Record<string, boolean> => Object.fromEntries(Object.keys(fragen).map((k) => [k, false]));
@@ -288,6 +289,57 @@ test("Immobilienvergleich: Abbrüche", () => {
   bricht({ unbekannt: 1 }, /unbekannt/);
   const { grundbesitzwert: _, ...ohneWert } = grund;
   assert.throws(() => berechneImmobilienvergleich(JSON.stringify(ohneWert)), /grundbesitzwert/);
-  // Verlust über 1 Million € und danach Gewinn über 1 Million €
-  bricht({ jahre: 2, kauf: { kaufpreis: "10000000,00" }, kosten: { imErstenJahr: "2000000,00" }, verkauf: { vertrag: "2028-12-01" } }, /über 1 Million/);
 });
+
+test("Immobilienvergleich: Verlust und Gewinn über 1 Million €, 2028 zählen darüber nur 60 %", () => {
+  const v = rechne({
+    jahre: 2, kauf: { kaufpreis: "10000000,00", nebenkosten: "0,00" }, kredit: { betrag: "0,00" }, miete: { imErstenJahr: "158500,00" }, kosten: { imErstenJahr: "2500000,00" },
+    verkauf: { vertrag: "2028-12-01", wertentwicklung: "20", kosten: "0" }, holdingAmEnde: "bleibt",
+  });
+  const [erstes, zweites] = v.verlauf.map((x) => x.holding);
+  // 10.500.000, Gebäude 7.875.000, davon 2 % = 157.500. 158.500 − 2.500.000 − 1.000 − 157.500 = −2.500.000
+  assert.equal(erstes!.einkommenCent, -250_000_000);
+  // Verkauf 14.400.000 − (10.500.000 − 315.000) = 4.215.000, mit −2.500.000 also 1.715.000
+  // Körperschaftsteuer: 1.000.000 + 60 % von 715.000 = 1.429.000. 286.000 × 14 % = 40.040, Soli 2.202,20
+  // Gewerbesteuer: 1.714.700, davon ab 1.000.000 + 60 % von 714.700 = 1.428.820, bleiben 285.880 → 285.800 × 3,5 % = 10.003 × 400 % = 40.012
+  assert.deepEqual([zweites!.einkommenCent, zweites!.koerperschaftsteuerCent, zweites!.solidaritaetszuschlagCent, zweites!.gewerbesteuerCent], [171_500_000, 4_004_000, 220_220, 4_001_200]);
+});
+
+/** Was die Tabelle als Plus zeigt, bei den Firmen das höhere von beiden */
+const besterWeg = (v: Immobilienvergleich): string => {
+  const firma = (w: Immobilienvergleich["holding"]): number => Math.max(w.plusCent, w.teileinkuenfte.plusCent);
+  return vorn({ Privat: v.privat.plusCent, Holding: firma(v.holding), "Eigene GmbH unter der Holding": firma(v.eigeneGmbh) });
+};
+
+test("Immobilienvergleich: Ab diesem Kaufpreis lohnt sich die Holding, von Hand und mit einem zweiten Rechenweg", () => {
+  // Miete 10 %, Wert +20 %, alles privat mit 45 % besteuert: 0,25 B × 100/80 … je 100.000 € Preis
+  const mit = (preis: number, felder: Felder = {}): Immobilienvergleich => rechne({
+    kauf: { kaufpreis: euro(preis), nebenkosten: "0,00" }, kredit: { betrag: "0,00" }, miete: { imErstenJahr: euro(preis / 10) }, kosten: { imErstenJahr: "0,00", davonGrundsteuer: "0,00" },
+    verkauf: { kosten: "0" }, privat: { steuersatz: "45", steuersatzAusschuettung: "45" }, holding: { kuerzung }, holdingAmEnde: "aufgeloest", ...felder,
+  });
+  const v = mit(10_000_000);
+  // Gewinn vor Steuern P = 10 % + 20 % − 5 % = 25 % vom Preis. Privat 55 % davon.
+  // Holding: P − 1.000, ohne Gewerbesteuer × (1 − 0,15825) × (1 − 0,26375) = 0,61974 (P − 1.000)
+  // Gleich bei 0,06974 P = 619,74, P = 8.886, Preis 35.546 €, auf 1.000 € genau also ab 36.000 €
+  const [, preis] = v.kippgrenzen;
+  assert.deepEqual(preis!.abschnitte.slice(-2).map((a) => [a.ab, a.vorn]), [[0, "Privat"], [3_600_000, "Holding"]]);
+  pruefeKippgrenze(preis!, 100_000, 30, (x) => (x === 0 ? "Privat" : besterWeg(mit(x))));
+});
+
+test("Immobilienvergleich: Die Jahre bis zum Verkauf stimmen mit einzelnen Läufen überein, auch mit mehreren Wechseln", () => {
+  const mit = (jahre: number): Immobilienvergleich => rechne({ jahre, miete: { imErstenJahr: "40000,00", entwicklung: "1" }, verkauf: { vertrag: `${2026 + jahre}-12-01`, wertentwicklung: "1" } });
+  const [jahre] = mit(10).kippgrenzen;
+  assert.ok(jahre!.abschnitte.length > 2, JSON.stringify(jahre!.abschnitte));
+  pruefeKippgrenze(jahre!, 1, 39, (x) => besterWeg(mit(x)));
+});
+
+test("Immobilienvergleich: Hängt es an „holdingAmEnde“ und fehlt das, steht dort keine Grenze", () => {
+  const v = rechne({ jahre: 10, miete: { imErstenJahr: "40000,00" }, verkauf: { vertrag: "2036-12-01", wertentwicklung: "1" }, holdingAmEnde: undefined });
+  const mit = (am: string): Immobilienvergleich => rechne({ jahre: 10, miete: { imErstenJahr: "40000,00" }, verkauf: { vertrag: "2036-12-01", wertentwicklung: "1" }, holdingAmEnde: am });
+  const bei = (k: Immobilienvergleich, i: number, x: number): string | null => k.kippgrenzen[i]!.abschnitte.findLast((a) => a.ab <= x)!.vorn;
+  for (let j = 1; j <= 40; j++) {
+    const [a, b, c] = [bei(mit10.aufgeloest ??= mit("aufgeloest"), 0, j), bei(mit10.bleibt ??= mit("bleibt"), 0, j), bei(v, 0, j)];
+    assert.equal(c, a === b ? a : null, `${j} Jahre`);
+  }
+});
+const mit10: { aufgeloest?: Immobilienvergleich; bleibt?: Immobilienvergleich } = {};

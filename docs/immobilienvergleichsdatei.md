@@ -37,7 +37,7 @@ Beträge und Prozentsätze stehen in Anführungszeichen: `"300000,00"`, `"4,5"`.
 | `verkauf.kosten` | Kosten des Verkaufs in Prozent vom Preis |
 | `verkauf.uebergangZumJahresende` | `true`, wenn die Immobilie erst mit dem Ende des 31. Dezember übergeht. Wichtig für die Gewerbesteuer. |
 | `privat.steuersatz` | dein Steuersatz auf zusätzliches Einkommen (Grenzsteuersatz), ohne Solidaritätszuschlag, höchstens 45 |
-| `privat.steuersatzVerkauf` | dein Satz im Jahr des Verkaufs. Ein hoher Gewinn kann ihn erhöhen. |
+| `privat.steuersatzVerkauf` | dein Satz für den Gewinn aus dem Verkauf, in dessen Jahr. Ein hoher Gewinn kann ihn erhöhen. Die Miete desselben Jahres rechnet das Programm mit `steuersatz`. |
 | `privat.steuersatzAusschuettung` | dein Satz im Jahr nach dem Verkauf, wenn die Firma alles auszahlt. Für die Rechnung mit Antrag und für einen Verlust mit der Firma, siehe unten. Eine große Ausschüttung kann ihn erhöhen. |
 | `privat.solidaritaetszuschlag` | `true`, wenn du auf die Einkommensteuer Solidaritätszuschlag zahlst |
 | `privat.verlusteVerrechenbar` | `true`, wenn du genug andere Einkünfte hast, um Verluste im selben Jahr abzuziehen: aus der Vermietung und am Ende mit der Firma |
@@ -80,6 +80,10 @@ Beträge und Prozentsätze stehen in Anführungszeichen: `"300000,00"`, `"4,5"`.
 - **Auf Antrag (Teileinkünfteverfahren):** 40 % bleiben frei, 60 % zählen mit deinem Steuersatz ([§ 3 Nr. 40 EStG](https://www.gesetze-im-internet.de/estg/__3.html)). Der Pauschbetrag gilt dann nicht. Du brauchst mindestens 25 % Anteil, direkt oder über eine Holding. Den Antrag stellst du spätestens mit der Steuererklärung für dieses Jahr. Er gilt auch für die vier Jahre danach, wenn du ihn nicht widerrufst. Nach einem Widerruf ist für diese Beteiligung kein neuer Antrag möglich ([§ 32d Abs. 2 Nr. 3 EStG](https://www.gesetze-im-internet.de/estg/__32d.html)).
 
 **Eingezahltes Geld.** Reicht die Miete nicht, legst du Geld nach. Was übrig bleibt, liegt ohne Zinsen auf dem Konto. Deshalb ist auf jedem Weg verschieden viel eigenes Geld gebunden. „Plus“ ist das Geld am Ende minus alles, was du eingezahlt hast. Wann du es eingezahlt hast, bewertet das Programm nicht.
+
+**Ab wann kippt es?** Das Programm rechnet alle Wege noch einmal: mit jeder Dauer von 1 bis 40 Jahren und mit anderem Kaufpreis, bis zum Vierfachen, höchstens 10 Millionen €, auf 1.000 € genau. Beim Kaufpreis wachsen Nebenkosten, Miete, Kosten der Immobilie und Kredit im selben Verhältnis mit, die Kosten der Firmen bleiben gleich. Gemessen wird am Plus, bei den Firmen mit der niedrigeren Steuer auf die Ausschüttung. Der Antrag dafür muss möglich sein. Fehlt `holdingAmEnde` und hängt der erste Platz daran, steht dort „nicht verglichen“.
+
+**Alte Verluste der Firma** mindern Gewinne bis 1 Million € im Jahr ganz, darüber nur zum Teil: bei der Körperschaftsteuer 2027 zu 70 %, ab 2028 zu 60 %, bei der Gewerbesteuer immer zu 60 % ([§ 10d Abs. 2 EStG](https://www.gesetze-im-internet.de/estg/__10d.html), [Art. 6 Wachstumschancengesetz](https://www.recht.bund.de/bgbl/1/2024/108/regelungstext.pdf?__blob=publicationFile&v=2), [§ 10a GewStG](https://www.gesetze-im-internet.de/gewstg/__10a.html)).
 
 **Grunderwerbsteuer.** Beim Kauf ist sie überall gleich. Wechselt die Immobilie später zwischen dir und deiner Firma, fällt sie meist noch einmal an. Bei Anteilen an einer GmbH mit Immobilie fällt sie in zwei Fällen an ([§ 1 Abs. 2b, 3 und 3a GrEStG](https://www.gesetze-im-internet.de/grestg_1983/__1.html)): Mindestens 90 % gehen innerhalb von zehn Jahren auf neue Gesellschafter über. Oder jemand kommt auf mindestens 90 %, auch in Schritten und egal über wie viele Jahre. Beispiel: Wer 50 % kauft und zwölf Jahre später weitere 40 %, löst sie mit dem zweiten Kauf aus. Gerechnet wird dann auf den amtlichen Wert.
 

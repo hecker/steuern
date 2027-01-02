@@ -163,7 +163,7 @@ function holdingwirkung(h: Finanzierungsdatei["holding"], plan: readonly Finanzi
     abzuege.forEach((abzug, n) => { einkommen[i - 1 - n]! -= abzug; });
     const ruecktragCent = summe(abzuege);
     if (i < zurueck) ruecktragDavorCent += Math.min(verlust, kst.wert("verlustruecktragHoechst")) - ruecktragCent;
-    const k = verlustabzug("koerperschaftsteuer", gewinn + ruecktragCent, vortragKst, regeljahr);
+    const k = verlustabzug("koerperschaftsteuer", gewinn + ruecktragCent, vortragKst, jahr, false, regeljahr);
     einkommen.push(Math.max(gewinn - k.abzug, 0));
     vortragKst = k.rest;
 

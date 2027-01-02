@@ -143,29 +143,33 @@ function raenge(wege: readonly Projektweg[]): Projektrang[] {
         ...sortiert.slice(1).map((w) => {
           const weniger = erster[mass] - w[mass];
           const unterschiede = posten.map(([name, wert]) => [name, wert(w) - wert(erster)] as const).filter(([, x]) => x !== 0).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
-          return `${w.titel}: ${weniger === 0 ? "genauso viel" : `${alsText(weniger)} weniger`} als ${erster.titel}.${unterschiede.length === 0 ? "" : ` Warum: ${unterschiede.map(([name, x]) => `${name} ${alsText(Math.abs(x))} ${x > 0 ? "höher" : "niedriger"}`).join(", ")}.`}`;
+          return `${w.titel}: ${weniger === 0 ? "genauso viel wie bei" : `${alsText(weniger)} weniger als`} ${erster.titel}.${unterschiede.length === 0 ? "" : ` Warum: ${unterschiede.map(([name, x]) => `${name} ${alsText(Math.abs(x))} ${x > 0 ? "höher" : "niedriger"}`).join(", ")}.`}`;
         }),
       ],
     };
   });
 }
 
+const nachzahler = (v: VorhandeneGmbh): string => (v.anteil < GANZ ? "alle Gesellschafter nach Anteilen nachzahlen" : v.inhaber === "meine-holding" ? "deine Holding nachzahlt" : "du nachzahlst");
+const nachzahlerBei = (d: Projektvergleichsdatei, weg: Projektwegname): string => (weg === "vorhandene-gmbh" ? nachzahler(d.vorhandeneGmbh!) : weg === "tochter" ? "du oder deine Holding nachzahlt" : "du nachzahlst");
+const KEINE_PFLICHT = "Pflicht ist das nur, wenn es im Gesellschaftsvertrag steht (§ 26 GmbHG) oder z. B. eine Bürgschaft gilt. Zahlt niemand nach, ist dein Verlust kleiner, und die Gläubiger bekommen weniger.";
+
 /** Zahlt niemand nach, verliert die Person höchstens so viel weniger. Dreht das den ersten Platz, steht es gleich bei der Antwort. */
 function ohneNachzahlen(d: Projektvergleichsdatei, wege: readonly Projektweg[]): string[] {
-  const v = d.vorhandeneGmbh;
-  const w = wege.find((x) => x.weg === "vorhandene-gmbh");
-  if (!v || !w?.minus || w.minus.ungedecktAmEndeCent === 0) return [];
-  const weniger = anteil(w.minus.ungedecktAmEndeCent, v.anteil, GANZ);
-  const dreht = (["bleibtCent", "allesPrivatCent"] as const).filter((mass) => {
-    const bester = Math.max(...wege.filter((x) => x !== w).map((x) => x[mass]));
-    return w[mass] <= bester && w[mass] + weniger > bester;
+  const weniger = (w: Projektweg): Cent => (w.weg === "vorhandene-gmbh" ? anteil(w.minus?.ungedecktAmEndeCent ?? 0, d.vorhandeneGmbh!.anteil, GANZ) : w.ungedecktCent);
+  const dreht = (["bleibtCent", "allesPrivatCent"] as const).flatMap((mass) => {
+    const ohne = (w: Projektweg): Cent => w[mass] + weniger(w);
+    const neu = wege.reduce((a, b) => (ohne(b) > ohne(a) ? b : a));
+    const bester = Math.max(...wege.filter((x) => x !== neu).map((x) => x[mass]));
+    return weniger(neu) > 0 && neu[mass] <= bester ? [{ mass, neu }] : [];
   });
-  if (dreht.length === 0) return [];
-  const wann = dreht.length === 2 ? "" : dreht[0] === "bleibtCent" ? ", solange das Geld in der Firma bleibt" : ", wenn du am Ende alles privat brauchst";
-  return [`Achtung: Bei „${w.titel}“ ist gerechnet, dass ${nachzahler(v)}, was ihr am Ende für ihre Schulden fehlt. Pflicht ist das meist nicht. Ohne Nachzahlen ist dein Verlust kleiner, und dieser Weg kann vorn liegen${wann}. Mehr dazu steht beim Minus in der Bilanz.`];
+  return wege.flatMap((w) => {
+    const masse = dreht.filter((x) => x.neu === w).map((x) => x.mass);
+    if (masse.length === 0) return [];
+    const wann = masse.length === 2 ? "" : masse[0] === "bleibtCent" ? ", solange das Geld in der Firma bleibt" : ", wenn du am Ende alles privat brauchst";
+    return [`Achtung: Bei „${w.titel}“ ist gerechnet, dass ${nachzahlerBei(d, w.weg)}, was ${w.weg === "vorhandene-gmbh" ? "ihr" : "der Firma"} am Ende für ihre Schulden fehlt. Pflicht ist das meist nicht. Ohne Nachzahlen ist dein Verlust kleiner, und dieser Weg kann vorn liegen${wann}. Mehr dazu steht ${w.weg === "vorhandene-gmbh" ? "beim Minus in der Bilanz" : "bei den Hinweisen"}.`];
+  });
 }
-
-const nachzahler = (v: VorhandeneGmbh): string => (v.anteil < GANZ ? "alle Gesellschafter nach Anteilen nachzahlen" : v.inhaber === "meine-holding" ? "deine Holding nachzahlt" : "du nachzahlst");
 
 /** Die Antwort in zwei Sätzen */
 function ergebnis(d: Projektvergleichsdatei, wege: readonly Projektweg[]): string[] {
@@ -197,7 +201,7 @@ function minusInBilanz(d: Projektvergleichsdatei, lauf: Projektlauf | undefined)
   const e = v.eigenesDarlehen;
   // Dürfte die Person ihr Geld zuerst holen, wäre höchstens so viel mehr gedeckt.
   const vorab = e ? Math.min(glaeubigerCent, Math.min(e.betrag, loch) - darlehenCent) : 0;
-  const nachzahlen = `Gerechnet ist, dass ${nachzahler(v)}, damit die GmbH ihre Schulden bezahlen kann. Pflicht ist das nur, wenn es im Gesellschaftsvertrag steht (§ 26 GmbHG) oder z. B. eine Bürgschaft gilt. Zahlt niemand nach, ist dein Verlust kleiner, und die Gläubiger bekommen weniger.${v.anteil < GANZ ? " Zahlst du allein, ist er höher." : ""}`;
+  const nachzahlen = `Gerechnet ist, dass ${nachzahler(v)}, damit die GmbH ihre Schulden bezahlen kann. ${KEINE_PFLICHT}${v.anteil < GANZ ? " Zahlst du allein, ist er höher." : ""}`;
   return [
     ...(heute > 0 ? [`Heute fehlen ihr ${alsText(heute)}, um alle Schulden zu decken.`] : []),
     ...(ohneProjektCent > heute ? [`Nach deinen Angaben fehlen ihr Ende ${jahr} auch ohne das Projekt ${alsText(ohneProjektCent)}, um alle Schulden zu decken.`] : []),
@@ -260,6 +264,7 @@ const KRANKENKASSE: Record<Projektvergleichsdatei["person"]["krankenversicherung
 function annahmen(d: Projektvergleichsdatei): string[] {
   const { person: p, projekt, holding: h, vorhandeneGmbh: v } = d;
   const w = ladeWissen("projektvergleich", d.startjahr);
+  const wv = ladeWissen("verluste", d.startjahr);
   const ug = [d.eigeneFirma, d.tochter, v, d.tochter || v?.inhaber === "meine-holding" ? h : null].some((f) => f && ugRegelnGelten(f.rechtsform, f.stammkapital, d.startjahr));
   return [
     "Alle Wege beginnen mit demselben Ergebnis des Projekts. Gezeigt ist nur, was durch das Projekt dazukommt oder wegfällt. Eingezahltes Stammkapital zählt nicht als Gewinn.",
@@ -268,7 +273,7 @@ function annahmen(d: Projektvergleichsdatei): string[] {
     "Selbstständig: Ein Verlust mindert zuerst andere Einkünfte im selben Jahr, z. B. dein Gehalt (§ 2 Abs. 3 EStG). Der Rest geht in die nächsten Jahre (§ 10d EStG).",
     "Firma: Ein Verlust bleibt in der Firma und mindert ihre Gewinne späterer Jahre. Eine neue Firma gibt es ab Anfang des ersten Jahres.",
     "Ohne Antrag geht ein Verlust zuerst in die zwei Jahre davor zurück, bei dir und bei der Körperschaftsteuer der Firma (§ 10d Abs. 1 EStG, § 8 Abs. 1 KStG). Gerechnet ist, dass ihr darauf verzichtet. Bei der Gewerbesteuer gibt es das nicht.",
-    `Alte Verluste mindern Gewinne bis ${alsText(w.wert("verlustSockel"))} im Jahr ganz. Darüber sind es ${ladeWissen("koerperschaftsteuer", d.startjahr).wert("verlustvortragDarueber")} %, ab ${w.wert("verlustGrenzeWiederAb")} wieder ${w.wert("verlustDarueberSpaeter")} %, bei der Gewerbesteuer immer ${ladeWissen("gewerbesteuer", d.startjahr).wert("verlustDarueber")} %.`,
+    `Alte Verluste mindern Gewinne bis ${alsText(wv.wert("vortragSockel"))} im Jahr ganz. Darüber sind es ${wv.wert("vortragDarueber")} %, ab ${wv.wert("vortragGrenzeWiederAb")} wieder ${wv.wert("vortragDarueberSpaeter")} %, bei der Gewerbesteuer immer ${ladeWissen("gewerbesteuer", d.startjahr).wert("verlustDarueber")} %.`,
     `Jede Firma schüttet jedes Jahr ${alsProzent(d.privatAnteil)} ihres Gewinns nach Steuern aus, höchstens was sie darf.${d.tochter || v?.inhaber === "meine-holding" ? " Die Holding gibt es nach ihren Kosten und Steuern gleich an dich weiter." : ""} Die Ausschüttung steht beim Jahr des Gewinns. Das Geld kommt meist erst im nächsten Jahr.`,
     p.teileinkuenfte ? "Ausschüttungen sind nach dem Teileinkünfteverfahren versteuert: 60 % zum persönlichen Steuersatz, ohne Sparer-Pauschbetrag. Der Antrag gilt für fünf Jahre, wenn du ihn nicht widerrufst (§ 32d Abs. 2 Nr. 3 EStG)." : "Ausschüttungen kosten 25 % und Soli, oder deinen persönlichen Steuersatz, wenn er weniger kostet (§ 32d EStG).",
     "„Alles privat ausgezahlt“: Am Ende des letzten Jahres kommt alles, was noch in Firma und Holding liegt, auf einmal zu dir, als ob sie dann aufgelöst wird. Kosten und Sperrjahr einer Auflösung fehlen. Ist eingezahltes Geld verloren, zählen 60 % davon mit deinem Steuersatz als Verlust (§ 17 Abs. 4 und § 3c Abs. 2 EStG), in der Regel erst nach der Abwicklung. Verteilst du es auf mehrere Jahre, kann die Steuer niedriger sein.",
@@ -303,7 +308,11 @@ function hinweise(d: Projektvergleichsdatei, wege: readonly Projektweg[]): strin
     "Die Zahlen sagen, was mit deinen Annahmen mehr übrig lässt. Was du tun sollst, sagen sie nicht. Rechne auch mit weniger Gewinn.",
     ...(verlust ? ["Verluste am Anfang zählen nur, wenn du auf Dauer einen Gewinn anstrebst. War die Tätigkeit von Anfang an erkennbar dafür ungeeignet, streicht das Finanzamt sie, auch rückwirkend (H 15.3 EStH)."] : []),
     ...wege.filter((w) => w.anteilsverlust.verlustCent > 0).map((w) => `${w.titel}: Am Ende sind ${alsText(w.anteilsverlust.verlustCent)} eingezahltes Geld verloren. Das spart ${alsText(w.anteilsverlust.gespartCent)} deiner Steuer (§ 17 EStG) und ist ${d.projekt.verkaufspreis === null ? "in B" : "in A und B"} eingerechnet.`),
-    ...wege.filter((w) => w.zuschussCent > 0).map((w) => `${w.titel}: Der Verlust am Anfang ist ${alsText(w.zuschussCent)} höher als das Stammkapital. Die Firma braucht dafür mindestens so viel zusätzliches Geld, z. B. von dir. Kann sie Rechnungen nicht mehr bezahlen oder ist sie überschuldet, gelten strenge Pflichten.`),
+    ...wege.filter((w) => w.zuschussCent > 0 || w.ungedecktCent > 0).map((w) => `${w.titel}: ${[
+      ...(w.zuschussCent > 0 && w.zuschussCent !== w.ungedecktCent ? [`Der Verlust am Anfang ist ${alsText(w.zuschussCent)} höher als das Stammkapital. Die Firma braucht dafür mindestens so viel zusätzliches Geld, z. B. von dir.`] : []),
+      ...(w.ungedecktCent > 0 ? [`Am Ende fehlen ${w.weg === "tochter" ? "Firma und Holding" : "ihr"} ${alsText(w.ungedecktCent)} für Schulden${w.zuschussCent === w.ungedecktCent ? ", so viel ist der Verlust höher als das Stammkapital" : ""}. Gerechnet ist, dass ${nachzahlerBei(d, w.weg)}. ${KEINE_PFLICHT}`] : []),
+      "Kann die Firma Rechnungen nicht mehr bezahlen oder ist sie überschuldet, gelten strenge Pflichten.",
+    ].join(" ")}`),
     ...wege.filter((w) => w.weg !== "vorhandene-gmbh" && (w.verlustEinkommenCent > 0 || w.verlustGewerbesteuerCent > 0)).map((w) => `${w.titel}: Am Ende sind noch Verluste übrig, ${alsText(w.verlustEinkommenCent)} bei der ${w.weg === "einzelunternehmen" ? "Einkommensteuer" : "Körperschaftsteuer"} und ${alsText(w.verlustGewerbesteuerCent)} bei der Gewerbesteuer. Ihr Wert für spätere Jahre ist nicht gerechnet.`),
     "Arbeitest du für deine eigene Firma oder stellst ihr Rechnungen: Preis und Vertrag müssen so sein wie unter Fremden, klar und vorher vereinbart. Sonst kann das Finanzamt eine verdeckte Gewinnausschüttung annehmen (§ 8 Abs. 3 Satz 2 KStG, H 8.5 KStH).",
     "Arbeitgeber: Schau in deinen Arbeitsvertrag, ob du eine Nebentätigkeit melden oder genehmigen lassen musst. Im Geschäftszweig deines Arbeitgebers brauchst du seine Einwilligung (§ 60 HGB).",
@@ -334,7 +343,7 @@ export function berechneProjektvergleich(inhalt: string): Projektvergleich {
     annahmen: [...annahmen(d), ...(d.person.krankenversicherung === "privat" ? [KRANKENKASSE.privat] : [])],
     offen: d.krankenkasse || d.person.krankenversicherung === "privat" ? [] : [KRANKENKASSE[d.person.krankenversicherung]],
     hinweise: hinweise(d, wege),
-    quellen: Object.values(w.datei.quellen), nichtUnterstuetzt: PROJEKT_NICHT_UNTERSTUETZT,
+    quellen: [...Object.values(w.datei.quellen), ladeWissen("verluste", d.startjahr).datei.quellen["wachstumschancen"]!], nichtUnterstuetzt: PROJEKT_NICHT_UNTERSTUETZT,
   };
 }
 export type { Projektzahlen };

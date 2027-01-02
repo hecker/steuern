@@ -27,7 +27,7 @@ const a = (text: string, ...felder: string[]): Vergleichsangabe => ({ text, feld
 export const VERGLEICHE: readonly Vergleich[] = [
   {
     thema: "ferienwohnungsvergleich", skill: "ferienwohnungsvergleich", titel: "Ferienwohnung privat, in einer GbR, einer UG oder GmbH",
-    fragen: ["Lohnt sich eine Firma für die Ferienwohnung?", "Airbnb oder Ferienhaus privat oder über eine GmbH?", "Ab wann bleibt mit einer Firma mehr übrig?"],
+    fragen: ["Lohnt sich eine Firma für die Ferienwohnung?", "Airbnb oder Ferienhaus privat oder über eine GmbH?", "Ab wann bleibt mit einer Firma für die Ferienwohnung mehr übrig?"],
     passtWenn: "Die ganze Wohnung wird kurz an Gäste vermietet. Sie wird gekauft oder gehört dir schon.",
     entscheidend: [
       a("Gehört sie dir schon, und was ist sie wert oder was kostet sie?", "kauf.kaufpreis"),
@@ -40,7 +40,7 @@ export const VERGLEICHE: readonly Vergleich[] = [
   {
     thema: "immobilienvergleich", skill: "immobilienvergleich", titel: "Vermietete Wohnung oder Haus privat, in der Holding oder in einer eigenen GmbH",
     fragen: ["Wohnung kaufen und vermieten, privat oder über eine Firma?", "Lohnt sich eine Immobilien-GmbH?", "Haus in der Holding kaufen?"],
-    passtWenn: "Die Immobilie ist noch nicht gekauft und wird auf Dauer vermietet.",
+    passtWenn: "Die Immobilie ist noch nicht gekauft und wird auf Dauer vermietet. Nur eine Person kauft, Ehepaare zusammen gehen nicht.",
     entscheidend: [
       a("Kaufpreis und Kredit mit Zins", "kauf.kaufpreis", "kredit.betrag", "kredit.zinssatzPrivat"),
       a("Kaltmiete und Kosten im Jahr", "miete.imErstenJahr", "kosten.imErstenJahr"),
@@ -52,7 +52,7 @@ export const VERGLEICHE: readonly Vergleich[] = [
   {
     thema: "aktienvergleich", skill: "geldanlage", titel: "Aktien, ETFs und andere Fonds oder Bitcoin privat oder in der Holding",
     fragen: ["Aktien oder ETFs privat kaufen oder in der GmbH?", "Lohnt sich Bitcoin in der Holding?", "Depot privat oder in der Firma?"],
-    passtWenn: "Das Geld ist privat und schon versteuert, oder es liegt schon in der Holding.",
+    passtWenn: "Das Geld ist privat und schon versteuert, oder es liegt schon in der Holding. Die Holding hat keine anderen Einnahmen oder Kosten.",
     entscheidend: [
       a("Wie viel Geld, und wie viele Jahre?", "anlagebetrag", "jahre"),
       a("Annahme zu Kurs und Ausschüttung", "kursentwicklung", "dividende"),

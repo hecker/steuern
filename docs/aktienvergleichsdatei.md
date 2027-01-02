@@ -97,6 +97,10 @@ Die Körperschaftsteuer sinkt nach geltendem Recht von 15 % (2027) auf 14, 13, 1
 
 Vergleich privat immer mit „Am Ende privat“. „Bleibt in der Holding“ ist noch nicht dein eigenes Geld.
 
+**Ab wann kippt es?** Das Programm rechnet alle Wege noch einmal: mit jeder Dauer von 1 bis 40 Jahren und mit anderem Betrag am Anfang, mindestens bis 1 Million €, auf 1.000 € genau. Die Kosten der Holding bleiben dabei gleich. Gemessen wird an „Am Ende privat“. Fehlt `steuersatzVerlust` und hängt der erste Platz daran, steht dort „nicht verglichen“.
+
+**Alte Verluste der Holding** mindern Gewinne bis 1 Million € im Jahr ganz, darüber nur zum Teil: bei der Körperschaftsteuer 2027 zu 70 %, ab 2028 zu 60 %, bei der Gewerbesteuer immer zu 60 %.
+
 **Rundung:** Werte und Dividenden kaufmännisch auf Cent. Körperschaftsteuer und Messbetrag werden auf volle Euro abgerundet, der Gewerbeertrag auf volle 100 €.
 
 ## Nicht gerechnet

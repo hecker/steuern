@@ -3,9 +3,8 @@ import { koerperschaftsteuersatz } from "../aktienvergleich/wege.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { abgerundet, gewerbesteuer, ugRegelnGelten, ugRuecklage } from "../holding/steuern.ts";
-import { verlustabzug, verrechneVerlust } from "../verluste/verlustabzug.ts";
+import { verlustabzug } from "../verluste/verlustabzug.ts";
 import type { Projektfirmenangaben } from "./format.ts";
-import { mindestbesteuerung } from "./person.ts";
 
 export interface Firmenstand {
   verlustKoerperschaftsteuer: Cent;
@@ -29,8 +28,7 @@ export interface Firmenergebnis {
 /** `einkommen` und `gewerbeertrag` weichen nur bei Dividenden und Anteilsverkäufen vom Gewinn ab. */
 export function firmenjahr(f: Projektfirmenangaben, vorher: Firmenstand, gewinn: Cent, jahr: number, startjahr: number, einkommen: Cent = gewinn, gewerbeertrag: Cent = einkommen): Firmenergebnis {
   const w = ladeWissen("aktienvergleich", startjahr);
-  const sockel = ladeWissen("koerperschaftsteuer", startjahr).wert("verlustvortragSockel");
-  const k = verrechneVerlust(einkommen, vorher.verlustKoerperschaftsteuer, sockel, mindestbesteuerung(jahr, startjahr));
+  const k = verlustabzug("koerperschaftsteuer", einkommen, vorher.verlustKoerperschaftsteuer, jahr, false, startjahr);
   const g = verlustabzug("gewerbesteuer", gewerbeertrag, vorher.verlustGewerbesteuer, startjahr);
   const kst = abgerundet(Math.max(einkommen, 0) - k.abzug, koerperschaftsteuersatz(jahr, w), w.wert("rundungKoerperschaftsteuer"));
   const steuerCent = kst + abgerundet(kst, w.wert("soli"), 1) + gewerbesteuer(gewerbeertrag - g.abzug, f.hebesatz, startjahr).gewerbesteuer;

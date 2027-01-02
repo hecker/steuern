@@ -1,8 +1,7 @@
 /** Ab wann lässt ein anderer Weg mehr übrig? Gesucht wird mit derselben Rechnung wie im Vergleich, nur mit anderen Einnahmen oder Jahren. */
-import { type Tag, jahrVon, plusMonate } from "../gemeinsam/datum.ts";
 import { type Cent, anteil } from "../gemeinsam/geld.ts";
+import { type Kippabschnitt, JAHRESBEREICH, kippabschnitte, mitJahren } from "../gemeinsam/kippgrenze.ts";
 import type { Ferienwohnungsvergleichsdatei } from "./format.ts";
-import { HOECHSTE_JAHRE } from "./lesen.ts";
 
 type Datei = Ferienwohnungsvergleichsdatei;
 const EURO = 100;
@@ -26,95 +25,38 @@ export function mitEinnahmen(d: Datei, gaeste: Cent): Datei {
   };
 }
 
-/** Dieselbe Datei mit anderer Dauer. Der Tag des Verkaufsvertrags bleibt, nur das Jahr ändert sich. */
-export function mitJahren(d: Datei, jahre: number): Datei {
-  const vertrag: Tag = plusMonate(d.verkauf.vertrag, 12 * (d.startjahr + jahre - 1 - jahrVon(d.verkauf.vertrag)));
-  return { ...d, jahre, verkauf: { ...d.verkauf, vertrag } };
-}
+type Stand = "mehr" | "gleich" | "weniger";
+const stand = (x: Cent | null): Stand | null => (x === null ? null : x > 0 ? "mehr" : x < 0 ? "weniger" : "gleich");
+const VORSPRUNG: Record<Stand, Vorsprung> = { mehr: 1, gleich: 0, weniger: -1 };
 
-const zeichen = (x: number): Vorsprung => (x > 0 ? 1 : x < 0 ? -1 : 0);
-
-/** Letzte Stelle zwischen `gut` und `schlecht`, an der `passt` noch stimmt, auf einen Euro genau */
-function halbiere(gut: number, schlecht: number, passt: (euro: number) => boolean): number {
-  let [a, b] = [gut, schlecht];
-  while (Math.abs(b - a) > 1) {
-    const mitte = Math.trunc((a + b) / 2);
-    if (passt(mitte)) a = mitte;
-    else b = mitte;
-  }
-  return a;
-}
+/** Abschnitte mit beiden Enden, ohne die Lücken, in denen sich nichts vergleichen lässt */
+const mitEnde = (abschnitte: readonly Kippabschnitt<Stand | null>[], bis: number): Abschnitt[] =>
+  abschnitte.flatMap((a, i) => (a.vorn === null ? [] : [{ von: a.ab, bis: (abschnitte[i + 1]?.ab ?? bis + 1) - 1, mehrAls: VORSPRUNG[a.vorn] }]));
 
 /** So weit sucht das Programm, auf volle Euro abgerundet */
 export const sucheBis = (d: Datei, hoechstens: Cent): Cent => Math.trunc(Math.min(d.einnahmen.gaeste * EINNAHMEN_FAKTOR, hoechstens) / EURO) * EURO;
 
 /** Abschnitte nach Einnahmen von Gästen im ersten Jahr, in Cent. Lücken, in denen sich nichts vergleichen lässt, fehlen. */
 export function sucheNachEinnahmen(d: Datei, abstand: Abstand, hoechstens: Cent): Abschnitt[] {
-  const merke = new Map<number, Vorsprung | null>();
-  const bei = (euro: number): Vorsprung | null => {
-    if (!merke.has(euro)) {
-      const x = abstand(mitEinnahmen(d, euro * EURO));
-      merke.set(euro, x === null ? null : zeichen(x));
-    }
-    return merke.get(euro)!;
-  };
-  const ende = sucheBis(d, hoechstens) / EURO;
-  const punkte = [...new Set([...Array.from({ length: EINNAHMEN_SCHRITTE + 1 }, (_, i) => Math.round((ende * i) / EINNAHMEN_SCHRITTE)), Math.trunc(d.einnahmen.gaeste / EURO)])].sort((a, b) => a - b);
-  const abschnitte: Abschnitt[] = [];
-  let offen: { von: number; stand: Vorsprung } | null = null;
-  const schliesse = (bis: number): void => {
-    if (offen) abschnitte.push({ von: offen.von * EURO, bis: bis * EURO, mehrAls: offen.stand });
-    offen = null;
-  };
-  punkte.forEach((p, i) => {
-    const jetzt = bei(p);
-    const vorher = punkte[i - 1];
-    if (vorher === undefined) {
-      if (jetzt !== null) offen = { von: p, stand: jetzt };
-      return;
-    }
-    const davor = bei(vorher);
-    if (davor === jetzt) return;
-    if (davor === null) {
-      const rand = halbiere(p, vorher, (e) => bei(e) !== null);
-      offen = { von: rand, stand: bei(rand)! };
-      if (bei(rand) !== jetzt) {
-        const wechsel = halbiere(rand, p, (e) => bei(e) !== jetzt);
-        schliesse(wechsel);
-        offen = { von: wechsel + 1, stand: jetzt! };
-      }
-    }
-    else if (jetzt === null) {
-      const rand = halbiere(vorher, p, (e) => bei(e) !== null);
-      if (bei(rand) !== davor) {
-        const wechsel = halbiere(vorher, rand, (e) => bei(e) === davor);
-        schliesse(wechsel);
-        offen = { von: wechsel + 1, stand: bei(rand)! };
-      }
-      schliesse(rand);
-    } else {
-      const wechsel = halbiere(vorher, p, (e) => bei(e) === davor);
-      schliesse(wechsel);
-      offen = { von: wechsel + 1, stand: jetzt };
-    }
+  const bis = sucheBis(d, hoechstens) / EURO;
+  const weite = Math.ceil(bis / EINNAHMEN_SCHRITTE);
+  const gefunden = kippabschnitte({ von: 0, bis, schritt: 1, abstand: weite }, (euro) => stand(abstand(mitEinnahmen(d, euro * EURO))), Math.trunc(d.einnahmen.gaeste / EURO));
+  // Genau auf der Grenze kann es für ein paar Euro gleich viel sein. Das ist kein eigener Abschnitt.
+  const ohneGleichstand = gefunden.flatMap((a, i) => {
+    const [vorher, danach] = [gefunden[i - 1], gefunden[i + 1]];
+    if (vorher?.vorn === "gleich" && a.vorn !== null && a.ab - vorher.ab < weite && (gefunden[i - 2]?.vorn ?? null) !== null) return [{ ...a, ab: vorher.ab }];
+    return a.vorn === "gleich" && vorher && vorher.vorn !== null && danach && danach.vorn !== null && danach.ab - a.ab < weite ? [] : [a];
   });
-  schliesse(punkte.at(-1)!);
-  return abschnitte;
+  return mitEnde(ohneGleichstand, bis).map((a) => ({ ...a, von: a.von * EURO, bis: a.bis * EURO }));
 }
 
 /** Jede Dauer einzeln gerechnet, es kann also kein Wechsel fehlen. `ohne`: Jahre, in denen sich nichts vergleichen lässt */
 export function sucheNachJahren(d: Datei, abstand: Abstand): { abschnitte: Abschnitt[]; ohne: number[] } {
-  const abschnitte: Abschnitt[] = [];
   const ohne: number[] = [];
-  for (let jahre = 1; jahre <= HOECHSTE_JAHRE; jahre++) {
-    const x = abstand(mitJahren(d, jahre));
-    if (x === null) {
-      ohne.push(jahre);
-      continue;
-    }
-    const letzter = abschnitte.at(-1);
-    if (letzter && letzter.mehrAls === zeichen(x) && letzter.bis === jahre - 1) letzter.bis = jahre;
-    else abschnitte.push({ von: jahre, bis: jahre, mehrAls: zeichen(x) });
-  }
-  return { abschnitte, ohne };
+  const gefunden = kippabschnitte(JAHRESBEREICH, (jahre) => {
+    const x = stand(abstand(mitJahren(d, jahre)));
+    if (x === null) ohne.push(jahre);
+    return x;
+  });
+  return { abschnitte: mitEnde(gefunden, JAHRESBEREICH.bis), ohne: ohne.sort((a, b) => a - b) };
 }

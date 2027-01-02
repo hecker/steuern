@@ -1,5 +1,5 @@
 import { type Projektkippgrenze, type Projektvergleich, type Projektweg, alsText } from "@steuern/rechenkern";
-import { SCHLUSS, liste, nichtUnterstuetzt, tabelle } from "./ausgabe.ts";
+import { KURZE_STUECKE, SCHLUSS, kippzeilen, liste, nichtUnterstuetzt, tabelle } from "./ausgabe.ts";
 
 const ZEILEN: [string, (w: Projektweg) => number, immer?: boolean][] = [
   ["Ergebnis des Projekts, mit Verkauf", (w) => w.summe.projektCent, true],
@@ -21,15 +21,7 @@ const ZEILEN: [string, (w: Projektweg) => number, immer?: boolean][] = [
 
 function grenzeText(k: Projektkippgrenze, titel: (weg: string) => string): string[] {
   const wert = (x: number): string => (k.was === "gewinn" ? alsText(x) : `${x} %`);
-  return [
-    `${k.titel}. Bei dir: ${wert(k.jetzt)}`,
-    ...(k.abschnitte.length === 1
-      ? [`  Von ${wert(k.bereich.von)} bis ${wert(k.bereich.bis)} bleibt immer hier am meisten: ${titel(k.abschnitte[0]!.vorn)}. Es kippt nicht.`]
-      : k.abschnitte.map((a, i) => {
-        const bis = k.abschnitte[i + 1]?.ab;
-        return `  ${i === 0 ? `unter ${wert(bis!)}` : bis === undefined ? `ab ${wert(a.ab)}` : `${wert(a.ab)} bis unter ${wert(bis)}`}: ${titel(a.vorn)}`;
-      })),
-  ];
+  return kippzeilen({ titel: k.titel, jetzt: k.jetzt, von: k.bereich.von, bis: k.bereich.bis, genau: k.was !== "gewinn", abschnitte: k.abschnitte.map((a) => ({ ab: a.ab, vorn: titel(a.vorn) })) }, wert);
 }
 
 /** Was für mehrere Wege gleich gilt, steht nur einmal da. */
@@ -48,7 +40,7 @@ export function projektvergleichText(v: Projektvergleich): string {
     ...tabelle(["Summe aller Jahre", ...v.wege.map((w) => w.titel)], ZEILEN.filter(([, wert, immer]) => immer || v.wege.some((w) => wert(w) !== 0)).map(([name, wert]) => [name, ...v.wege.map((w) => alsText(wert(w)))]), rechts),
     "", "A enthält Geld, das noch in Firma oder Holding liegt. Die Steuer auf seine Auszahlung fehlt dort. B zieht sie ab.",
     ...v.raenge.flatMap((r, i) => ["", `${i === 0 ? "A" : "B"}. ${r.titel}: am meisten bei „${titel(r.vorn)}“`, ...r.saetze.map((s) => `  ${s}`)]),
-    "", "Ab wann kippt es? Alle anderen Angaben bleiben gleich, die Grenzen sind rund.",
+    "", `Ab wann kippt es? Alle anderen Angaben bleiben gleich, die Grenzen sind rund. ${KURZE_STUECKE}`,
     ...v.kippgrenzen.flatMap((k) => ["", ...grenzeText(k, titel)]),
     ...(v.kippgrenzen.some((k) => k.was === "gewinn") ? ["", "Gewinn heißt hier: Durchschnitt deiner Jahre mit Gewinn, vor Kosten und Steuern. Jahre mit Verlust und ein Verkaufspreis bleiben, wie sie sind."] : []),
     ...(v.kippgrenzeFehlt ? ["", v.kippgrenzeFehlt] : []),

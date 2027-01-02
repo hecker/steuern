@@ -90,7 +90,7 @@ export { ABZUEGE, type Abzug, type Wegzahlen } from "./ferienwohnungsvergleich/w
 export * from "./projektvergleich/format.ts";
 export { type AlterVerlust, type Projektkippgrenze, type Projektmass, type Projektrang, type Projektvergleich, type Projektweg, berechneProjektvergleich } from "./projektvergleich/projektvergleich.ts";
 export { PROJEKTWEGE, type Projektjahr, type Projektwegname, type Projektzahlen } from "./projektvergleich/wege.ts";
-export { type Kippabschnitt, type Kippbereich, kippabschnitte } from "./gemeinsam/kippgrenze.ts";
+export { type Kippabschnitt, type Kippbereich, type Kippsuche, kippabschnitte } from "./gemeinsam/kippgrenze.ts";
 export * from "./immobilienvergleich/format.ts";
 export {
   type Eigennutzung, type Firmenjahr, type Immobilienfirmenweg, type Immobilienvergleich, KUERZUNGEN, type Kuerzung, type Immobilienprivatweg, type Teileinkuenfte, type Uebertragung, berechneImmobilienvergleich,

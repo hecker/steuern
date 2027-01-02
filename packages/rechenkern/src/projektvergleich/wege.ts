@@ -45,6 +45,8 @@ export interface Projektlauf {
   verlustGewerbesteuerCent: Cent;
   /** Verlust einer neuen Firma über das Stammkapital hinaus. Dafür braucht sie eigenes Geld. */
   zuschussCent: Cent;
+  /** Nur neue Firmen: So viel Verlust deckt am Ende kein Stammkapital. Gerechnet ist, dass jemand nachzahlt. */
+  ungedecktCent: Cent;
   /** Verlust der Anteile beim Verkauf oder bei der Auflösung am Ende, und was er an Steuern spart (§ 17 EStG) */
   anteilsverlust: { verlustCent: Cent; gespartCent: Cent };
   /** Nur vorhandene GmbH: Verlustvorträge am Ende, wenn sie das Projekt nicht macht */
@@ -92,7 +94,7 @@ function alsEinzelunternehmen(d: Projektvergleichsdatei, person: Person): Projek
       privatCent: betrieb + verkauf - gewerbesteuer - s.steuerCent - s.krankenkasseCent,
     };
   });
-  return { jahre, summe: addiere(jahre), verlustEinkommenCent: verlustvortrag, verlustGewerbesteuerCent: gewerbeverlust, zuschussCent: 0, anteilsverlust: KEIN_ANTEILSVERLUST, ohneProjekt: null, minus: null };
+  return { jahre, summe: addiere(jahre), verlustEinkommenCent: verlustvortrag, verlustGewerbesteuerCent: gewerbeverlust, zuschussCent: 0, ungedecktCent: 0, anteilsverlust: KEIN_ANTEILSVERLUST, ohneProjekt: null, minus: null };
 }
 
 /** `anPerson` negativ: So viel Geld der Person ist bei der Auflösung verloren. */
@@ -118,6 +120,7 @@ function alsNeueFirma(d: Projektvergleichsdatei, f: NeueFirma, unterHolding: boo
   let firma = NEU;
   let holding = NEU;
   let tiefster = 0;
+  let ungedeckt = 0;
   let verlust = KEIN_ANTEILSVERLUST;
   const { gewinne, verkaufspreis } = d.projekt;
   const jahre = gewinne.map((g, i): Projektjahr => {
@@ -137,6 +140,7 @@ function alsNeueFirma(d: Projektvergleichsdatei, f: NeueFirma, unterHolding: boo
     const verloren = alles && !verkauft ? Math.min(firma.gewinnvortrag, 0) : 0;
     firma = schuetteAus(firma, verloren);
     const verkaufsgewinn = verkauft ? verkaufspreis + firma.gewinnvortrag : 0;
+    if (letztes) ungedeckt = Math.max(-(firma.gewinnvortrag + (verkaufspreis ?? 0)) - f.stammkapital, 0);
     if (verkauft) firma = NEU;
 
     let anPerson = ausschuettung;
@@ -157,9 +161,11 @@ function alsNeueFirma(d: Projektvergleichsdatei, f: NeueFirma, unterHolding: boo
       privatCent: gehalt + anPerson + direkt - s.steuerCent - s.krankenkasseCent, inFirmaCent: firma.gewinnvortrag - vorher[0], inHoldingCent: holding.gewinnvortrag - vorher[1],
     };
   });
+  // Eine neue Holding kann mit ihren eigenen Kosten mehr verlieren als ihr Stammkapital. Eine vorhandene hat anderes Geld.
+  if (unterHolding && !d.holding!.gibtEsSchon) ungedeckt += Math.max(-holding.gewinnvortrag - d.holding!.stammkapital, 0);
   return {
     jahre, summe: addiere(jahre), verlustEinkommenCent: firma.verlustKoerperschaftsteuer, verlustGewerbesteuerCent: firma.verlustGewerbesteuer,
-    zuschussCent: Math.max(-tiefster - f.stammkapital, 0), anteilsverlust: verlust, ohneProjekt: null, minus: null,
+    zuschussCent: Math.max(-tiefster - f.stammkapital, 0), ungedecktCent: ungedeckt, anteilsverlust: verlust, ohneProjekt: null, minus: null,
   };
 }
 
@@ -240,7 +246,7 @@ function inVorhandenerGmbh(d: Projektvergleichsdatei, v: VorhandeneGmbh, person:
     };
   });
   return {
-    jahre, summe: addiere(jahre), verlustEinkommenCent: mit.verlustKoerperschaftsteuer, verlustGewerbesteuerCent: mit.verlustGewerbesteuer, zuschussCent: 0, anteilsverlust: verlust,
+    jahre, summe: addiere(jahre), verlustEinkommenCent: mit.verlustKoerperschaftsteuer, verlustGewerbesteuerCent: mit.verlustGewerbesteuer, zuschussCent: 0, ungedecktCent: 0, anteilsverlust: verlust,
     ohneProjekt: { verlustEinkommenCent: ohne.verlustKoerperschaftsteuer, verlustGewerbesteuerCent: ohne.verlustGewerbesteuer }, minus,
   };
 }

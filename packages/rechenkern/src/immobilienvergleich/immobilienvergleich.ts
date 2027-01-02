@@ -1,7 +1,9 @@
 import { abgeltungsteuer, koerperschaftsteuersatz } from "../aktienvergleich/aktienvergleich.ts";
+import { HOECHSTE_ANLAGE } from "../aktienvergleich/lesen.ts";
 import type { Tag } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
+import { JAHRESBEREICH, type Kippsuche, type Kippwerte, betragsbereich, mitJahren, sucheKippgrenze, unabhaengigVon } from "../gemeinsam/kippgrenze.ts";
 import { type Quelle, type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
 import { ANTEILSVERLUST_QUELLEN, type Anteilsverlust, SATZ_BEI_VERLUST, anteilsverlust } from "../holding/anteilsverlust.ts";
 import { EIN_PROZENT, type Prozent } from "../holding/format.ts";
@@ -62,13 +64,16 @@ export interface Immobilienvergleich {
   kauf: { kaufpreisCent: Cent; nebenkostenCent: Cent; grunderwerbsteuerCent: Cent; anschaffungskostenCent: Cent; gebaeudeCent: Cent; abschreibungssatz: number; kreditCent: Cent; eigenesGeldCent: Cent };
   verkauf: { preisCent: Cent; kostenCent: Cent; buchwertCent: Cent };
   privat: Immobilienprivatweg; holding: Immobilienfirmenweg; eigeneGmbh: Immobilienfirmenweg;
+  /** Am meisten Plus, bei den Firmen mit der niedrigeren Steuer auf die Ausschüttung */
+  kippgrenzen: Kippsuche[];
   verlauf: Vergleichsjahr[]; uebertragungen: Uebertragung[]; eigennutzung: Eigennutzung | null;
   kuerzungBedingungen: string[]; annahmen: string[]; hinweise: string[]; geplant: string[]; offen: string[]; nichtUnterstuetzt: readonly string[]; quellen: Quelle[];
 }
 
 const satzText = (satz: Prozent): string => `${String(satz / EIN_PROZENT).replace(".", ",")} %`;
 
-interface Grundlage { d: Immobilienvergleichsdatei; w: Wissen; saetze: Wissen; ausschuettung: Wissen; objekt: Objektjahr[]; eigenesGeld: Cent; buchwert: Cent; preis: Cent; verkaufskosten: Cent; firmenkosten: (ersteJahreskosten: Cent) => Cent[] }
+interface Kauf { steuer: Cent; kosten: Cent; gebaeude: Cent; afaSatz: number }
+interface Grundlage { kauf: Kauf; d: Immobilienvergleichsdatei; w: Wissen; saetze: Wissen; ausschuettung: Wissen; objekt: Objektjahr[]; eigenesGeld: Cent; buchwert: Cent; preis: Cent; verkaufskosten: Cent; firmenkosten: (ersteJahreskosten: Cent) => Cent[] }
 
 function rechnePrivat(g: Grundlage): { weg: Immobilienprivatweg; jahre: Privatjahr[] } {
   const { d, w, objekt } = g;
@@ -118,8 +123,8 @@ function rechneFirma(g: Grundlage, firma: Vermieterfirma, kuerzung: Kuerzung, da
     const dividende = Math.max(konto.stand - konto.eingezahlt, 0);
     const pflichtig = dividendensteuer(dividende, true, 100 * EIN_PROZENT, d.startjahr).nichtAbziehbar;
     const alteKosten = summe(kosten);
-    const { kst, soli } = firmensteuer(mitVerlusten("koerperschaftsteuer", pflichtig, alteKosten, jahr, d.startjahr, saetze).zuVersteuern, jahr, saetze);
-    const gewst = gewerbesteuer(mitVerlusten("gewerbesteuer", pflichtig, alteKosten, jahr, d.startjahr, saetze).zuVersteuern, d.holding.hebesatz, d.startjahr).gewerbesteuer;
+    const { kst, soli } = firmensteuer(mitVerlusten("koerperschaftsteuer", pflichtig, alteKosten, jahr, d.startjahr).zuVersteuern, jahr, saetze);
+    const gewst = gewerbesteuer(mitVerlusten("gewerbesteuer", pflichtig, alteKosten, jahr, d.startjahr).zuVersteuern, d.holding.hebesatz, d.startjahr).gewerbesteuer;
     steuerHolding = kst + soli + gewst;
     bleibt -= steuerHolding;
     eingezahlt += darueber.gruendungskosten + alteKosten;
@@ -149,9 +154,13 @@ function rechneFirma(g: Grundlage, firma: Vermieterfirma, kuerzung: Kuerzung, da
   };
 }
 
-function firmenweg(g: Grundlage, firma: Vermieterfirma, darueber: Immobilienvergleichsdatei["eigeneGmbh"]["holding"] | null): { weg: Immobilienfirmenweg; jahre: Firmenjahr[] } {
+function kuerzungsfall(d: Immobilienvergleichsdatei, firma: Vermieterfirma): { kuerzung: Kuerzung; gruende: string[] } {
   const gruende = (Object.keys(KUERZUNG_FRAGEN) as Kuerzungsfrage[]).filter((f) => firma.kuerzung[f]).map((f) => KUERZUNG_FRAGEN[f]);
-  const kuerzung: Kuerzung = gruende.length > 0 ? "keine" : g.d.verkauf.uebergangZumJahresende ? "immer" : "ohne-verkaufsjahr";
+  return { gruende, kuerzung: gruende.length > 0 ? "keine" : d.verkauf.uebergangZumJahresende ? "immer" : "ohne-verkaufsjahr" };
+}
+
+function firmenweg(g: Grundlage, firma: Vermieterfirma, darueber: Immobilienvergleichsdatei["eigeneGmbh"]["holding"] | null): { weg: Immobilienfirmenweg; jahre: Firmenjahr[] } {
+  const { gruende, kuerzung } = kuerzungsfall(g.d, firma);
   const laeufe = Object.fromEntries(KUERZUNGEN.map((k) => [k, rechneFirma(g, firma, k, darueber)])) as Record<Kuerzung, Lauf>;
   const jeKuerzung = Object.fromEntries(KUERZUNGEN.map((k) => {
     const { jahre, weg } = laeufe[k];
@@ -178,17 +187,13 @@ function verlusttext(d: Immobilienvergleichsdatei, saetze: Wissen, verluste: rea
   return `Davon zählen ${saetze.wert("anteilsverlustTeil")} % mit deinem Satz im Jahr der Auszahlung (§ 17 Abs. 4 und § 3c Abs. 2 EStG). Die Ersparnis ist eingerechnet${betraege}. Das gilt, wenn du die Holding selbst gegründet hast, sie nach dem Verkauf auflöst, wie angegeben, und genug andere Einkünfte hast. Der Verlust zählt in der Regel erst am Ende der Auflösung. ${SATZ_BEI_VERLUST}`;
 }
 
-export function berechneImmobilienvergleich(inhalt: string): Immobilienvergleich {
-  const d = leseImmobilienvergleich(inhalt);
-  const w = ladeWissen("immobilienvergleich", d.startjahr);
-  const saetze = ladeWissen("aktienvergleich", d.startjahr);
-  const ausschuettung = ladeWissen("ausschuettung", d.startjahr);
-  const { kauf } = d;
-  const bis = d.startjahr + d.jahre - 1;
-  const grunderwerbsteuer = (betrag: Cent): Cent => abgerundet(betrag, kauf.grunderwerbsteuersatz / EIN_PROZENT, w.wert("rundungGrunderwerbsteuer"));
+const grunderwerbsteuer = (betrag: Cent, d: Immobilienvergleichsdatei, w: Wissen): Cent => abgerundet(betrag, d.kauf.grunderwerbsteuersatz / EIN_PROZENT, w.wert("rundungGrunderwerbsteuer"));
+const anschaffung = (d: Immobilienvergleichsdatei, w: Wissen): Cent => summe([d.kauf.kaufpreis, d.kauf.nebenkosten, grunderwerbsteuer(d.kauf.kaufpreis, d, w)]);
 
-  const steuerKauf = grunderwerbsteuer(kauf.kaufpreis);
-  const anschaffungskosten = summe([kauf.kaufpreis, kauf.nebenkosten, steuerKauf]);
+function grundlage(d: Immobilienvergleichsdatei): Grundlage {
+  const w = ladeWissen("immobilienvergleich", d.startjahr);
+  const { kauf } = d;
+  const anschaffungskosten = anschaffung(d, w);
   const gebaeude = vomSatz(anschaffungskosten, kauf.gebaeudeanteil);
   const afaSatz = linearerSatz(ladeWissen("vermietung", AFA_STAND), kauf.fertigstellungsjahr);
   const eigenesGeld = anschaffungskosten - d.kredit.betrag;
@@ -204,19 +209,55 @@ export function berechneImmobilienvergleich(inhalt: string): Immobilienvergleich
     wert = wachse(wert, d.verkauf.wertentwicklung);
     objekt.push({ jahr: d.startjahr + i, mieteCent: miete, kostenCent: kosten, grundsteuerCent: grundsteuer, abschreibungCent: afa, wertEndeCent: wert });
   }
-  const g: Grundlage = {
-    d, w, saetze, ausschuettung, objekt, eigenesGeld, buchwert: anschaffungskosten - gebaeude + rest, preis: wert, verkaufskosten: vomSatz(wert, d.verkauf.kosten),
+  return {
+    d, w, saetze: ladeWissen("aktienvergleich", d.startjahr), ausschuettung: ladeWissen("ausschuettung", d.startjahr), kauf: { steuer: grunderwerbsteuer(kauf.kaufpreis, d, w), kosten: anschaffungskosten, gebaeude, afaSatz },
+    objekt, eigenesGeld, buchwert: anschaffungskosten - gebaeude + rest, preis: wert, verkaufskosten: vomSatz(wert, d.verkauf.kosten),
     firmenkosten: (erste) => {
       let k = erste;
       return objekt.map((_, i) => (i === 0 ? k : (k = wachse(k, d.kosten.entwicklung))));
     },
   };
+}
+
+/** Dieselbe Datei mit anderem Kaufpreis. Nebenkosten, Kredit, Miete und Kosten der Immobilie wachsen mit, die Kosten der Firmen nicht. */
+function mitKaufpreis(d: Immobilienvergleichsdatei, kaufpreis: Cent): Immobilienvergleichsdatei {
+  const mal = (c: Cent): Cent => anteil(c, kaufpreis, d.kauf.kaufpreis);
+  const neu = { ...d, kauf: { ...d.kauf, kaufpreis, nebenkosten: mal(d.kauf.nebenkosten) }, miete: { ...d.miete, imErstenJahr: mal(d.miete.imErstenJahr) }, kosten: { ...d.kosten, imErstenJahr: mal(d.kosten.imErstenJahr), davonGrundsteuer: mal(d.kosten.davonGrundsteuer) } };
+  // Durch das Runden darf ein Kredit über den ganzen Kauf nicht einen Cent zu hoch werden.
+  return { ...neu, kredit: { ...d.kredit, betrag: Math.min(mal(d.kredit.betrag), anschaffung(neu, ladeWissen("immobilienvergleich", d.startjahr))) } };
+}
+
+/** Plus je Weg, genau wie in der Tabelle, bei den Firmen das höhere von beiden */
+function pluswerte(d: Immobilienvergleichsdatei): Kippwerte {
+  if (d.holdingAmEnde === null) {
+    return unabhaengigVon(pluswerte({ ...d, holdingAmEnde: "aufgeloest" }), pluswerte({ ...d, holdingAmEnde: "bleibt" }), "Mit der Firma entsteht dort ein Verlust. Wer vorn liegt, hängt dann an „holdingAmEnde“, und das fehlt in der Datei.");
+  }
+  const g = grundlage(d);
+  const plus = (firma: Vermieterfirma, darueber: Immobilienvergleichsdatei["eigeneGmbh"]["holding"] | null): Cent => {
+    const { weg } = rechneFirma(g, firma, kuerzungsfall(d, firma).kuerzung, darueber);
+    return Math.max(weg.plusCent, weg.teileinkuenfte.plusCent);
+  };
+  return { Privat: rechnePrivat(g).weg.plusCent, Holding: plus(d.holding, null), "Eigene GmbH unter der Holding": plus(d.eigeneGmbh, d.eigeneGmbh.holding) };
+}
+
+const kippgrenzen = (d: Immobilienvergleichsdatei): Kippsuche[] => [
+  sucheKippgrenze({ was: "jahre", titel: "Jahre bis zum Verkauf", jetzt: d.jahre }, JAHRESBEREICH, (jahre) => pluswerte(mitJahren(d, jahre))),
+  sucheKippgrenze({ was: "betrag", titel: "Kaufpreis, wenn Miete, Kosten und Kredit im selben Verhältnis größer oder kleiner sind", jetzt: d.kauf.kaufpreis }, betragsbereich(0, Math.min(4 * d.kauf.kaufpreis, HOECHSTE_ANLAGE)), (preis) => pluswerte(mitKaufpreis(d, preis))),
+];
+
+export function berechneImmobilienvergleich(inhalt: string): Immobilienvergleich {
+  const d = leseImmobilienvergleich(inhalt);
+  const { kauf } = d;
+  const bis = d.startjahr + d.jahre - 1;
+  const g = grundlage(d);
+  const { w, saetze, ausschuettung, objekt, preis: wert } = g;
+  const steuerAuf = (betrag: Cent): Cent => grunderwerbsteuer(betrag, d, w);
 
   const privat = rechnePrivat(g);
   const holding = firmenweg(g, d.holding, null);
   const gmbh = firmenweg(g, d.eigeneGmbh, d.eigeneGmbh.holding);
   const wertText = d.grundbesitzwert === null ? "amtlicher Wert, nicht angegeben" : `amtlicher Wert von ${alsText(d.grundbesitzwert)}`;
-  const aufWert = d.grundbesitzwert === null ? null : grunderwerbsteuer(d.grundbesitzwert);
+  const aufWert = d.grundbesitzwert === null ? null : steuerAuf(d.grundbesitzwert);
   const abstaende = [holding.weg, gmbh.weg].map((x) => x.teileinkuenfte.steuerCent - x.steuerAusschuettungCent);
   const verluste = ([["Holding", holding.weg], ["Eigene GmbH unter der Holding", gmbh.weg]] as const).flatMap(([name, { anteilsverlust: x }]) => (x ? [{ name, ...x }] : []));
   // Ohne Verlust in den drei Wegen kann es ihn noch in der Tabelle zur erweiterten Kürzung geben.
@@ -225,12 +266,12 @@ export function berechneImmobilienvergleich(inhalt: string): Immobilienvergleich
 
   return {
     art: "immobilienvergleich", name: d.name, von: d.startjahr, bis,
-    kauf: { kaufpreisCent: kauf.kaufpreis, nebenkostenCent: kauf.nebenkosten, grunderwerbsteuerCent: steuerKauf, anschaffungskostenCent: anschaffungskosten, gebaeudeCent: gebaeude, abschreibungssatz: afaSatz, kreditCent: d.kredit.betrag, eigenesGeldCent: eigenesGeld },
+    kauf: { kaufpreisCent: kauf.kaufpreis, nebenkostenCent: kauf.nebenkosten, grunderwerbsteuerCent: g.kauf.steuer, anschaffungskostenCent: g.kauf.kosten, gebaeudeCent: g.kauf.gebaeude, abschreibungssatz: g.kauf.afaSatz, kreditCent: d.kredit.betrag, eigenesGeldCent: g.eigenesGeld },
     verkauf: { preisCent: wert, kostenCent: g.verkaufskosten, buchwertCent: g.buchwert },
-    privat: privat.weg, holding: holding.weg, eigeneGmbh: gmbh.weg,
+    privat: privat.weg, holding: holding.weg, eigeneGmbh: gmbh.weg, kippgrenzen: kippgrenzen(d),
     verlauf: objekt.map((o, i) => ({ ...o, koerperschaftsteuersatz: koerperschaftsteuersatz(o.jahr, saetze), privat: privat.jahre[i]!, holding: holding.jahre[i]!, eigeneGmbh: gmbh.jahre[i]! })),
     uebertragungen: [
-      { fall: `Verkauf zwischen dir und deiner Firma, in beide Richtungen, Ende ${bis}`, grunderwerbsteuerCent: grunderwerbsteuer(wert), grundlage: `Kaufpreis wie der angenommene Wert von ${alsText(wert)}` },
+      { fall: `Verkauf zwischen dir und deiner Firma, in beide Richtungen, Ende ${bis}`, grunderwerbsteuerCent: steuerAuf(wert), grundlage: `Kaufpreis wie der angenommene Wert von ${alsText(wert)}` },
       { fall: "Du bringst die Immobilie gegen Anteile in die Firma ein", grunderwerbsteuerCent: aufWert, grundlage: wertText },
       { fall: `Mindestens ${w.wert("anteilsgrenze")} % der GmbH-Anteile gehen innerhalb von ${w.wert("anteilsjahre")} Jahren auf neue Gesellschafter über`, grunderwerbsteuerCent: aufWert, grundlage: wertText },
       { fall: `Jemand kommt auf mindestens ${w.wert("anteilsvereinigung")} % der GmbH-Anteile, auch in Schritten und egal über wie viele Jahre`, grunderwerbsteuerCent: aufWert, grundlage: wertText },
@@ -278,7 +319,7 @@ export function berechneImmobilienvergleich(inhalt: string): Immobilienvergleich
     quellen: [
       ...Object.values(w.datei.quellen),
       ...["kstg23", "kstg8b", "kstg27", "solzg4", "gewstg11", "gewstg16", "estg10d", "estg32d"].map((name) => saetze.datei.quellen[name]!),
-      ausschuettung.datei.quellen["estg3"]!,
+      ausschuettung.datei.quellen["estg3"]!, ladeWissen("verluste", d.startjahr).datei.quellen["wachstumschancen"]!,
       ...(verluste.length > 0 || nurInTabelle ? ["estg17", ...ANTEILSVERLUST_QUELLEN].map((name) => saetze.datei.quellen[name]!) : []),
     ],
   };

@@ -1,5 +1,5 @@
 import { type Immobilienfirmenweg, type Immobilienvergleich, KUERZUNGEN, type Kuerzung, alsText, tagAlsText } from "@steuern/rechenkern";
-import { SCHLUSS, liste, nichtUnterstuetzt, tabelle } from "./ausgabe.ts";
+import { SCHLUSS, kippgrenzenText, liste, nichtUnterstuetzt, tabelle } from "./ausgabe.ts";
 
 const KUERZUNG_TEXT: Record<Kuerzung, string> = { immer: "Kürzung jedes Jahr", "ohne-verkaufsjahr": "Kürzung, aber nicht im Verkaufsjahr", keine: "Keine Kürzung" };
 
@@ -39,6 +39,7 @@ export function immobilienvergleichText(v: Immobilienvergleich): string {
       zeile("  Am Ende privat auf dem Konto", alsText(p.amEndePrivatCent), (w) => alsText(w.teileinkuenfte.amEndePrivatCent)),
       zeile("  Plus gegenüber dem eingezahlten Geld", alsText(p.plusCent), (w) => alsText(w.teileinkuenfte.plusCent)),
     ], [1, 2, 3]),
+    ...kippgrenzenText("Gemessen am Plus, bei den Firmen mit der niedrigeren Steuer auf die Ausschüttung.", v.kippgrenzen),
     "", "Gewerbesteuer der Firma, je nachdem ob die erweiterte Kürzung gilt (§ 9 Nr. 1 Satz 2 GewStG):",
     ...tabelle(["", "Holding: Gewerbesteuer", "Am Ende privat", "auf Antrag", "GmbH: Gewerbesteuer", "Am Ende privat", "auf Antrag"], KUERZUNGEN.map((x) => [
       `${KUERZUNG_TEXT[x]}${h.kuerzung === x ? " (oben: Holding)" : ""}${g.kuerzung === x ? " (oben: GmbH)" : ""}`,

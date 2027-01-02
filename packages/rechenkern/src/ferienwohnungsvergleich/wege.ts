@@ -201,7 +201,7 @@ export function rechnePersonen(d: Datei, weg: "privat" | "gbr", g: Grundlagen): 
     const teile = verteile(gewinn, anteile);
     if (!gewerbe) return summe(teile.map((x, p) => persoenlicheSteuer(x, personen[p]!.steuersatz, personen[p]!.solidaritaetszuschlag, g.saetze)));
     const ertrag = summe([gewinn, hinzurechnungFinanzierung(kredit[i]!.zinsenCent, startjahr), -b.grundsteuer[i]!]);
-    const verrechnet = mitVerlusten("gewerbesteuer", ertrag, vortrag, jahr, startjahr, g.saetze);
+    const verrechnet = mitVerlusten("gewerbesteuer", ertrag, vortrag, jahr, startjahr);
     vortrag = verrechnet.rest;
     // Erst auf volle 100 € abrunden, dann der Freibetrag. Er ist selbst ein Vielfaches davon.
     const s = gewerbesteuer(verrechnet.zuVersteuern - g.w.wert("gewerbesteuerFreibetrag"), gewerbe.hebesatz, startjahr);

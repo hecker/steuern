@@ -1,10 +1,10 @@
-import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, anteil, summe } from "../gemeinsam/geld.ts";
 import { type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
 import { auslandsanrechnung } from "../holding/depot/rechnen.ts";
 import { vorabpauschaleMitZins } from "../holding/depot/vorabpauschale.ts";
 import { EIN_PROZENT } from "../holding/format.ts";
 import { abgerundet, vomHundert } from "../holding/steuern.ts";
+import { verlustabzug } from "../verluste/verlustabzug.ts";
 import type { Aktienvergleichsdatei } from "./format.ts";
 
 export interface Privatjahr {
@@ -177,18 +177,12 @@ export class Holdingweg extends Weg {
     const { d, w } = this;
     const e = this.entwickle(letztes);
     const [einkommen, gewerbeertrag] = this.einkommen(e);
-    const sockel = w.wert("verlustSockel");
-    if ((einkommen > sockel && this.verlustKoerperschaftsteuer > 0) || (gewerbeertrag > sockel && this.verlustGewerbesteuer > 0)) {
-      throw new SteuernFehler(`Holding ${jahr}: Der Gewinn liegt über 1 Million €, und es gibt Verluste aus Vorjahren. Der begrenzte Verlustabzug wird hier nicht unterstützt.`);
-    }
-    const abzug = (gewinn: Cent, vortrag: Cent): [zuVersteuern: Cent, rest: Cent] => {
-      const genutzt = Math.min(vortrag, Math.max(gewinn, 0));
-      return [Math.max(gewinn, 0) - genutzt, vortrag + Math.max(-gewinn, 0) - genutzt];
-    };
-    const [zuVersteuern, restKst] = abzug(einkommen, this.verlustKoerperschaftsteuer);
-    const [gewerbe, restGewst] = abzug(gewerbeertrag, this.verlustGewerbesteuer);
-    this.verlustKoerperschaftsteuer = restKst;
-    this.verlustGewerbesteuer = restGewst;
+    const k = verlustabzug("koerperschaftsteuer", einkommen, this.verlustKoerperschaftsteuer, jahr, false, d.startjahr);
+    const g = verlustabzug("gewerbesteuer", gewerbeertrag, this.verlustGewerbesteuer, d.startjahr);
+    const zuVersteuern = Math.max(einkommen, 0) - k.abzug;
+    const gewerbe = Math.max(gewerbeertrag, 0) - g.abzug;
+    this.verlustKoerperschaftsteuer = k.rest;
+    this.verlustGewerbesteuer = g.rest;
 
     const tariflich = abgerundet(zuVersteuern, koerperschaftsteuersatz(jahr, w), w.wert("rundungKoerperschaftsteuer"));
     // Zu den ausländischen Einkünften zählt die Dividende nach Abzug der Kosten (§ 26 Abs. 1 KStG mit § 34c Abs. 1 Satz 4 EStG).
