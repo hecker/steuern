@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
-import { berechneAktienvergleich, berechneAltersvorsorgedepot, berechneAuszahlungsvergleich, berechneDarlehenskrise, berechneEinbringung, berechneFerienwohnungsvergleich, berechneFinanzierungsvergleich, berechneImmobilienvergleich, berechneProjektvergleich, berechneVerluste, erstelleFragebogen, umfang } from "@steuern/rechenkern";
+import { berechneAktienvergleich, berechneAltersvorsorgedepot, berechneAuszahlungsvergleich, berechneDarlehenskrise, berechneEinbringung, berechneFerienwohnungsvergleich, berechneFinanzierungsvergleich, berechneHausuebertragung, berechneImmobilienvergleich, berechneProjektvergleich, berechneVerluste, erstelleFragebogen, umfang } from "@steuern/rechenkern";
 import { VERGLEICHE } from "../src/eignung/vergleiche.ts";
 
 const WURZEL = resolve(import.meta.dirname, "../../..");
@@ -35,6 +35,9 @@ const FRAGEN: readonly [string, string | RegExp][] = [
   ["Lohnt sich Bitcoin in der GmbH?", "aktienvergleich"],
   ["Soll ich mir mehr Gehalt zahlen oder lieber den Gewinn ausschütten?", "auszahlungsvergleich"],
   ["Meine Eltern wollen mir Geld für die Holding geben. Leihen oder schenken, was ist besser?", "finanzierungsvergleich"],
+  ["Meine Eltern wollen mir ihr Haus geben. Direkt an mich oder in meine GmbH?", "hausuebertragung"],
+  ["Spart es Schenkungsteuer, wenn das Elternhaus in die UG kommt?", "hausuebertragung"],
+  ["Sollen wir das Haus jetzt verschenken oder erst vererben?", /^keiner: Haus oder Vermögen/],
   ["Lohnt sich das neue Altersvorsorgedepot für mich?", "altersvorsorgedepot"],
   ["Ich bin selbstständig. Lohnt es sich, eine GmbH zu gründen?", /^keiner: Laufender Betrieb/],
   ["Ich will neben dem Job ein neues Projekt starten. Selbstständig oder UG?", "projektvergleich"],
@@ -42,6 +45,7 @@ const FRAGEN: readonly [string, string | RegExp][] = [
   ["Ich habe Verlust gemacht. Hole ich Steuern aus den Vorjahren zurück oder verzichte ich?", "verluste"],
   ["Meine GmbH kann mir das Darlehen nicht zurückzahlen. Soll ich darauf verzichten?", "darlehenskrise"],
   ["Was ist günstiger, eine Wohnung zu mieten oder zu kaufen, in der ich selbst wohne?", /^keiner: Selbst wohnen/],
+  ["Lohnt sich ein Wandeldarlehen an ein Start-up?", /^keiner: Einem Start-up Geld/],
   ["Firmenwagen oder privates Auto, was ist günstiger?", /^keiner: Firmenwagen/],
 ];
 
@@ -72,7 +76,7 @@ test("Jeder Vergleich des Programms steht in der Liste, mit Thema und Skill", ()
 
 const RECHNE: Record<string, (inhalt: string) => unknown> = {
   ferienwohnungsvergleich: berechneFerienwohnungsvergleich, immobilienvergleich: berechneImmobilienvergleich, aktienvergleich: berechneAktienvergleich,
-  auszahlungsvergleich: berechneAuszahlungsvergleich, finanzierungsvergleich: (x) => berechneFinanzierungsvergleich(x, "2027-01-02"), altersvorsorgedepot: berechneAltersvorsorgedepot,
+  auszahlungsvergleich: berechneAuszahlungsvergleich, finanzierungsvergleich: (x) => berechneFinanzierungsvergleich(x, "2027-01-02"), hausuebertragung: (x) => berechneHausuebertragung(x, "2027-01-02"), altersvorsorgedepot: berechneAltersvorsorgedepot,
   projektvergleich: berechneProjektvergleich, einbringung: (x) => berechneEinbringung(x, "2027-01-02"), verluste: (x) => berechneVerluste(x, []), darlehenskrise: (x) => berechneDarlehenskrise(x, "2027-01-02"),
 };
 /** Heißt das Beispiel anders als Thema und 2027 */

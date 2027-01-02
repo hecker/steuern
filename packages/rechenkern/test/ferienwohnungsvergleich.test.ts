@@ -477,3 +477,11 @@ test("Ferienwohnung: Beginnt die Kippgrenze erst ab einem Betrag, steht der Grun
   }
   assert.doesNotMatch(rechne().kippgrenzen.map((k) => k.text.join(" ")).join(" "), /^Unter| Unter /);
 });
+
+test("Ferienwohnung geschenkt mit Kredit: Der Hinweis nennt die Gegenleistung, beim Erbe und ohne Kredit nicht", () => {
+  const text = (erwerb: string, kredit?: Felder): string => rechne({ ...bestand({ erwerb }), ...(kredit ? { kredit } : {}) }).hinweise.join(" ");
+  const satz = /Der Kredit darf nicht mit der Schenkung übernommen sein/;
+  assert.match(text("schenkung"), satz);
+  assert.doesNotMatch(text("erbschaft"), satz);
+  assert.doesNotMatch(text("schenkung", ohneKredit), satz);
+});

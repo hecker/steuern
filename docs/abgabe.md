@@ -145,6 +145,6 @@ Das Programm entscheidet nicht, ob du trotzdem abgeben darfst. Was belegt ist:
 - Lohnsteuer-Anmeldung, Gewinnausschüttung und Antrag auf andere Vorauszahlungen prüft der Befehl noch nicht. Die Werte zeigen `lohnsteuer`, `ausschuettung` und `vorauszahlungen`.
 - Auch den Fragebogen zur steuerlichen Erfassung und das Ende eines Betriebs prüft der Befehl noch nicht. Die Werte und Fristen zeigen `anmeldung` und `aufgabe`.
 - Für den Umzug ins Ausland und eine Außenprüfung zeigen `wegzug` und `pruefung` nur Zahlen, Fristen und Vorlagen. Geprüft wird dafür nichts.
-- Nicht geprüft werden Steuerbescheid, Aktienvergleich, Auszahlungsvergleich, Immobilienkauf, Immobilienvergleich, Vergleich für die Ferienwohnung, Projektvergleich, Altersvorsorgedepot, der Vergleich für Geld von den Eltern, die Datei für verpasste Fristen und andere Dateien, aus denen keine Meldung entsteht, z. B. Akte, Vorjahr, Erbfall, Lohn, Darlehen, Firmenverkauf, Beteiligungswechsel und Verluste. Dort gibt es nichts abzugeben.
+- Nicht geprüft werden Steuerbescheid, Aktienvergleich, Auszahlungsvergleich, Immobilienkauf, Immobilienvergleich, Vergleich für die Ferienwohnung, Projektvergleich, Altersvorsorgedepot, der Vergleich für Geld von den Eltern, der für das Haus der Eltern, die Datei für verpasste Fristen und andere Dateien, aus denen keine Meldung entsteht, z. B. Akte, Vorjahr, Erbfall, Lohn, Darlehen, Firmenverkauf, Beteiligungswechsel und Verluste. Dort gibt es nichts abzugeben.
 
 Quellen geprüft am 01.01.2027.

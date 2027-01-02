@@ -92,4 +92,4 @@ Ab **66 %** der ortsüblichen Miete ziehst du alle Kosten ab. Unter **50 %** zä
 
 ## Wann du Hilfe holen solltest
 
-Bei Ferienwohnungen, Leerstand über längere Zeit, großen Umbauten, teilweise selbst genutzten Häusern und einer Aufteilung des Kaufpreises, die das Finanzamt anzweifelt. Gehört die Wohnung mehreren Menschen, die nicht zusammen veranlagt werden, braucht ihr zusätzlich eine gemeinsame [Feststellungserklärung](/ratgeber/gbr-steuererklaerung-gewinn-aufteilen).
+Bei [Ferienwohnungen](/ratgeber/ferienwohnung-privat-oder-gmbh), Leerstand über längere Zeit, großen Umbauten, teilweise selbst genutzten Häusern und einer Aufteilung des Kaufpreises, die das Finanzamt anzweifelt. Gehört die Wohnung mehreren Menschen, die nicht zusammen veranlagt werden, braucht ihr zusätzlich eine gemeinsame [Feststellungserklärung](/ratgeber/gbr-steuererklaerung-gewinn-aufteilen).

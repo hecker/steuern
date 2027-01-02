@@ -11,6 +11,7 @@ export const VERLUSTE_AUSSCHLUESSE = {
   weitererVerlust: "In einem der Vorjahre soll noch ein anderer Verlust abgezogen werden, der nicht im Bescheid steht.",
 } as const;
 export const VERLUSTE_AUSSCHLUESSE_PERSON = {
+  verkaufOderAufgabe: "In einem der Jahre, auch im Verlustjahr, steckt ein Verlust aus dem Verkauf oder der Aufgabe eines Betriebs oder aus dem Verkauf von GmbH-Anteilen, auch aus der Auflösung einer GmbH (§§ 16, 17 EStG). Für ihn gelten eigene Regeln, auch bei der Anrechnung der Gewerbesteuer.",
   veranlagungGewechselt: "Ihr habt in den Jahren der Datei geheiratet oder euch getrennt, ein Partner ist gestorben, oder ihr wart nicht in jedem Jahr gleich veranlagt (§ 62d EStDV).",
   kapitalImBescheid: "In einem der Jahre stehen Kapitalerträge im Steuerbescheid. Hat die Bank die Steuer einbehalten und stehen sie nicht im Bescheid, ist die Antwort false.",
   freibetragOderRiester: "In einem der Vorjahre hat das Finanzamt Kinderfreibeträge oder Riester-Beiträge vom Einkommen abgezogen.",

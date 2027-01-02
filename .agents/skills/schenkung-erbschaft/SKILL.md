@@ -29,6 +29,7 @@ Gab es gerade einen Todesfall, biete zuerst die Liste mit allen Fristen an: `.ag
 ## 1. Fragen
 
 - Schenkung oder Erbfall? Schon passiert oder geplant?
+- Soll ein Haus der Eltern erst noch übertragen werden, und ist offen, ob geschenkt, verkauft oder in die Firma des Kindes? Dann zuerst `.agents/skills/haus-der-eltern/SKILL.md`.
 - Wann genau? Bei Geld zählt meist der Eingang auf dem Konto. Im Erbfall auch: Seit wann weißt du davon? Bei einer Schenkung: Hat der Beschenkte erst später davon erfahren?
 - **Wie genau seid ihr verwandt?** Lass es dir beschreiben, statt ein Wort zu übernehmen. Nichte und Neffe sind Kinder von Bruder oder Schwester, Großnichte und Großneffe sind `sonstige`. Frag nach Stiefkindern: Stief- und Adoptivkinder zählen wie leibliche, auch die von Kindern (`enkel`) und von Geschwistern (`nichte-neffe`). Der Ehepartner eines Stiefkindes ist `schwiegerkind`.
 - **Gab es in der Familie eine Adoption**, auch bei den Eltern oder Großeltern? Dann kann das Verhältnis günstiger sein als gedacht. Frag: Wer wurde adoptiert und von wem? War die Person damals minderjährig? Steht im Beschluss § 1772 BGB? Wann wurde er zugestellt, von welchem Gericht? Wurde die Adoption aufgehoben, oder gab es noch eine? Seid ihr über die neue oder die bisherige Familie verwandt, und wirklich verwandt oder nur über ein Stiefkind? Lass dir den Beschluss zeigen, statt zu raten, und trag die Antworten unter `adoption` ein. Welches Verhältnis gilt, prüft das Programm. Bricht es ab, ist das ein offener Punkt für eine Steuerberatung.

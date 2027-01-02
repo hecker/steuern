@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
@@ -9,6 +9,7 @@ import { istIban, istSteuerId, pruefeDateiname, pruefeInhalt } from "./daten.ts"
 import { skills } from "./skills.ts";
 import { KEIN_EIGENER_BETRAG } from "@steuern/umgebung";
 import { abweichungen, erzeuge, fasseStellen } from "./steuerwissen.ts";
+import { DAUER, testdateien, verteile } from "./testteil.ts";
 
 const wurzel = resolve(import.meta.dirname, "..");
 
@@ -150,14 +151,30 @@ test("CI: Die fünf Teile ergeben zusammen „pnpm test“", () => {
 test("CI: Auch beim Paket laufen auf jedem System und jeder Node-Version alle Teile von „pnpm protokoll“", () => {
   const ci = readFileSync(join(wurzel, ".github/workflows/paket.yml"), "utf8");
   const ganz: string = JSON.parse(readFileSync(join(wurzel, "package.json"), "utf8")).scripts.protokoll;
-  // Drei Teile, unter macOS zwei. Ausgenommen ist nur der dritte Teil dort, und jede Stelle rechnet mit derselben Zahl.
-  const von = "${{ matrix.system == 'macos' && 2 || 3 }}";
-  assert.match(ci, /^ {8}system: \[ubuntu, windows, macos\]\n {8}node: \["22", latest\]\n(?: {8}#.*\n)* {8}teil: \[1, 2, 3\]\n {8}exclude:\n {10}- system: macos\n {12}teil: 3\n {4}runs-on:/m);
+  // Drei Teile, unter Windows fünf. Ausgenommen sind nur Teil 4 und 5 der anderen, und jede Stelle rechnet mit derselben Zahl.
+  const von = "${{ matrix.system == 'windows' && 5 || 3 }}";
+  assert.match(ci, /^ {8}system: \[ubuntu, windows, macos\]\n {8}node: \["22", latest\]\n(?: {8}#.*\n)* {8}teil: \[1, 2, 3, 4, 5\]\n {8}exclude:\n {10}- system: ubuntu\n {12}teil: 4\n {10}- system: ubuntu\n {12}teil: 5\n {10}- system: macos\n {12}teil: 4\n {10}- system: macos\n {12}teil: 5\n {4}runs-on:/m);
   assert.equal(ci.match(/exclude:|include:/g)?.length, 1);
   assert.ok(ci.includes(`Teil \${{ matrix.teil }} von ${von}\n`));
   assert.ok(ci.includes(`node-\${{ matrix.node }}-teil-\${{ matrix.teil }}-von-${von}\n`));
-  const befehle = [...ci.matchAll(/^ {6}- run: pnpm exec (node --test .+)$/gm)].map((m) => m[1]);
-  assert.deepEqual(befehle, [ganz.replace("node --test ", `node --test --test-shard=\${{ matrix.teil }}/${von} `)]);
+  // Die Dateien sucht scripts/testteil.ts mit den Mustern aus „pnpm test“.
+  const muster = ` ${[...ganz.matchAll(/"[^"]+"/g)].join(" ")}`;
+  assert.ok(ganz.endsWith(muster) && JSON.parse(readFileSync(join(wurzel, "package.json"), "utf8")).scripts.test === `node --test${muster}`);
+  const befehle = [...ci.matchAll(/^ {6}- run: pnpm exec (node .+)$/gm)].map((m) => m[1]);
+  assert.deepEqual(befehle, [ganz.slice(0, -muster.length).replace("node --test ", `node scripts/testteil.ts \${{ matrix.teil }}/${von} `)]);
+});
+
+test("Testteile: jede Datei genau einmal, keine alte Datei in der Liste der Dauern", () => {
+  const dateien = testdateien();
+  const imRepo = ["packages", "scripts"].flatMap((o) => readdirSync(join(wurzel, o), { recursive: true, encoding: "utf8" }).map((d) => `${o}/${d.replaceAll("\\", "/")}`))
+    .filter((d) => /^(packages\/[^/]+\/test\/.+|scripts\/[^/]+)\.test\.ts$/.test(d) && !d.includes("/node_modules/"));
+  assert.deepEqual(dateien, imRepo.sort());
+  for (const zahl of [1, 2, 3, 4, 5]) {
+    const teile = verteile(dateien, zahl);
+    assert.equal(teile.length, zahl);
+    assert.deepEqual(teile.flat().sort(), dateien);
+  }
+  assert.deepEqual(Object.keys(DAUER).filter((d) => !dateien.includes(d)), []);
 });
 
 test("CLA: Vorlage für Pull Requests nennt die aktuelle Fassung", () => {

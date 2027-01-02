@@ -26,7 +26,7 @@ Will jemand nur ausprobieren, nimm `beispiel/eignung-2025.json` und geh gleich z
 
 Solche Fragen beantwortet ein Vergleich, nicht du. `pnpm steuern eignung` nennt am Ende jeden Vergleich mit Fragen, die zu ihm passen, und häufige Fragen, für die es keinen gibt.
 
-1. **Passenden Vergleich suchen.** Ist offen, worum es geht, z. B. nur „Privat oder Firma?“, frag genau das: Wohnung, Ferienwohnung, Geldanlage, neues Projekt, der laufende Betrieb oder Gewinn der eigenen Firma? Prüf dann „Passt, wenn“. Stimmt das nicht, nimm den Vergleich nicht.
+1. **Passenden Vergleich suchen.** Ist offen, worum es geht, z. B. nur „Privat oder Firma?“, frag genau das: Wohnung, Ferienwohnung, Haus der Eltern, Geldanlage, neues Projekt, der laufende Betrieb oder Gewinn der eigenen Firma? Prüf dann „Passt, wenn“. Stimmt das nicht, nimm den Vergleich nicht.
 2. **Keiner passt?** Sag es sofort: „Dafür gibt es hier keinen Vergleich.“ Sag, was es stattdessen gibt, und rate für die Entscheidung zu einer Steuerberatung. Nimm keinen ähnlichen Vergleich, und beantworte die Frage nicht aus dem Gedächtnis.
 3. **Zuerst fragen, was das Ergebnis ändert:** die Punkte unter dem Vergleich. Lies danach den Skill dazu und folge ihm. Er nennt die übrigen Angaben und die Ausschlussfragen, die du nicht weglassen darfst. Was weder in die Datei gehört noch dort ausschließt, fragst du nicht.
 4. **Ergebnis in zwei Sätzen erklären:** was der Unterschied ist und woher er vor allem kommt. Sag nie „mach das“ oder „das lohnt sich“.

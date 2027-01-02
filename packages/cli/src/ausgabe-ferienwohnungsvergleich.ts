@@ -1,5 +1,5 @@
 import { ABZUEGE, type Abzug, type Ferienwohnungsvergleich, type Fewovergleichsweg, type Wegzahlen, alsText } from "@steuern/rechenkern";
-import { SCHLUSS, liste, nichtUnterstuetzt, tabelle } from "./ausgabe.ts";
+import { KURZE_STUECKE, SCHLUSS, liste, nichtUnterstuetzt, tabelle } from "./ausgabe.ts";
 
 /** Wege mit genau denselben Grenzen stehen zusammen. */
 function kippgrenzen(v: Ferienwohnungsvergleich): string[] {
@@ -42,7 +42,7 @@ export function ferienwohnungsvergleichText(v: Ferienwohnungsvergleich): string 
         `${w.name}${w.mitKuerzung!.kuerzung === "ohne-verkaufsjahr" ? ", Kürzung nicht im Verkaufsjahr" : ""}`, alsText(w.mitKuerzung!.gewerbesteuerCent), alsText(w.mitKuerzung!.plusCent), w.mitKuerzung!.mehrAlsPrivatCent === null ? "–" : alsText(w.mitKuerzung!.mehrAlsPrivatCent),
       ]), [1, 2, 3]),
     ] : []),
-    "", "Kippgrenze: Ab wann lässt ein anderer Weg mehr übrig als privat? Alles andere bleibt wie angegeben.",
+    "", `Kippgrenze: Ab wann lässt ein anderer Weg mehr übrig als privat? Alles andere bleibt wie angegeben.${v.kippgrenzen.length > 0 ? ` ${KURZE_STUECKE}` : ""}`,
     ...(v.kippgrenzen.length === 0 ? ["Nicht berechnet, weil sich kein Weg mit dem privaten vergleichen lässt."] : kippgrenzen(v)),
     "", "Woher der Unterschied kommt:",
     ...tabelle(spalten, [

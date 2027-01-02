@@ -8,6 +8,7 @@ import { FINANZIERUNG_FORMAT } from "../finanzierungsvergleich/format.ts";
 import { AUSZAHLUNGSVERGLEICH_FORMAT } from "../auszahlungsvergleich/format.ts";
 import { AKTIENVERGLEICH_FORMAT } from "../aktienvergleich/format.ts";
 import { FERIENWOHNUNGSVERGLEICH_FORMAT } from "../ferienwohnungsvergleich/format.ts";
+import { HAUSUEBERTRAGUNG_FORMAT } from "../hausuebertragung/format.ts";
 import { PROJEKTVERGLEICH_FORMAT } from "../projektvergleich/format.ts";
 import { IMMOBILIENVERGLEICH_FORMAT } from "../immobilienvergleich/format.ts";
 import { ALTERSVORSORGE_FORMAT } from "../altersvorsorgedepot/format.ts";
@@ -41,6 +42,7 @@ import { DATEV_FORMAT } from "../datev/format.ts";
 import { DATEV_ZUORDNUNG_FORMAT } from "../datev/zuordnung.ts";
 import { DARLEHENSFORMAT } from "../darlehen/format.ts";
 import { DARLEHENSKRISE_FORMAT } from "../darlehenskrise/format.ts";
+import { WANDELDARLEHEN_FORMAT } from "../wandeldarlehen/format.ts";
 import { berechneEinkommensteuer } from "../einkommensteuer/einkommensteuer.ts";
 import { EIGNUNG_FORMAT, EIGNUNG_FORMAT_ALT } from "../eignung/format.ts";
 import { EST_FORMAT } from "../einkommensteuer/format.ts";
@@ -121,6 +123,7 @@ const NICHT_PRUEFBAR: Readonly<Record<string, string>> = {
   [DATEV_ZUORDNUNG_FORMAT]: "Die Zuordnung der Konten ist nur zum Lesen der Buchungen der Kanzlei. Dafür gibt es nichts abzugeben.",
   [AUSZAHLUNGSVERGLEICH_FORMAT]: "Der Auszahlungsvergleich ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
   [AKTIENVERGLEICH_FORMAT]: "Der Aktienvergleich ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
+  [HAUSUEBERTRAGUNG_FORMAT]: "Der Vergleich für das Haus der Eltern ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
   [FINANZIERUNG_FORMAT]: "Der Vergleich für Geld von den Eltern ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
   [PROJEKTVERGLEICH_FORMAT]: "Der Projektvergleich ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
   [IMMOBILIENVERGLEICH_FORMAT]: "Der Immobilienvergleich ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
@@ -141,6 +144,7 @@ const NICHT_PRUEFBAR: Readonly<Record<string, string>> = {
   [ERBFALL_FORMAT]: "Die Erbfalldatei ergibt nur eine Liste mit Fristen. Dafür gibt es nichts abzugeben.",
   [LOHN_FORMAT]: "Die Lohndatei bereitet eine Anstellung nur vor. Dafür gibt es nichts abzugeben.",
   [DARLEHENSFORMAT]: "Die Darlehensdatei rechnet nur Plan und Zinsen. Dafür gibt es nichts abzugeben.",
+  [WANDELDARLEHEN_FORMAT]: "Die Wandeldarlehensdatei rechnet nur, was Umwandlung, Verkauf oder Ausfall für die Steuer des Geldgebers bedeutet. Dafür gibt es nichts abzugeben.",
   [DARLEHENSKRISE_FORMAT]: "Die Krisendatei rechnet nur, was ein Verzicht, Rangrücktritt oder Ausfall für die Steuer bedeutet. Dafür gibt es nichts abzugeben.",
   [IMMOBILIENKAUF_FORMAT]: "Zum Immobilienkauf rechnet das Programm nur mit Annahmen. Dafür gibt es nichts abzugeben.",
   [WEGZUG_FORMAT]: "Zum Umzug ins Ausland rechnet das Programm nur Zahlen und Fristen. Die Steuererklärung dafür kann es nicht vor der Abgabe prüfen.",

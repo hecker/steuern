@@ -140,3 +140,13 @@ test("Vergleiche mit fallenden Kursen und Preisen zeigen die Ersparnis durch den
   const ohne = mit("aktienvergleich", "aktienvergleich-2027.json", (d) => { d["kursentwicklung"] = "-3"; });
   assert.deepEqual([ohne.status, /steuersatzVerlust/.test(ohne.stderr)], [1, true]);
 });
+
+test("Immobilien und Aktien: Der Abschnitt zur Kippgrenze ist kurz und sagt auch, wenn nichts kippt", () => {
+  const kipp = (...args: string[]): string => cli(...args).stdout.match(/Ab wann kippt es\?[\s\S]*?\n\n/)![0];
+  const immobilie = kipp("immobilienvergleich", beispiel("immobilienvergleich-2027.json"));
+  assert.match(immobilie, /Jahre bis zum Verkauf\. Bei dir: 12\n {2}Von 1 bis 40 bleibt immer hier am meisten: Privat\. Es kippt nicht\./);
+  // Schon in der Holding: Ab 83.000 € decken die Vorteile ihre festen Kosten
+  const aktien = kipp("aktienvergleich", beispiel("aktienvergleich-ausland-2027.json"));
+  assert.match(aktien, /unter 83\.000,00 €: .*\n {2}ab 83\.000,00 €: Holding\n/);
+  for (const text of [immobilie, aktien]) assert.ok(text.trim().split("\n").length <= 7, text);
+});

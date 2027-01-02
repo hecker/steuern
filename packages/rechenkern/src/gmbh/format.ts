@@ -78,6 +78,8 @@ export interface GmbhDarlehen {
   ueber25Prozent: boolean;
   /** Nur bei „gesellschafter“: Verzicht in diesem Jahr, Werte aus dem Befehl „darlehenskrise“ */
   verzicht: Darlehensverzicht | null;
+  /** Nur bei „gesellschafter“: Verzicht auf schon entstandene Zinsen, Werte aus dem Befehl „darlehenskrise“ */
+  zinsverzicht: Omit<Darlehensverzicht, "besserungsschein"> | null;
 }
 
 export interface Darlehensverzicht {

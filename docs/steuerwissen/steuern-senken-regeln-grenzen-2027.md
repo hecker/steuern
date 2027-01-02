@@ -178,7 +178,7 @@ Steht unten bei „Rechtslage“ nichts Geplantes, kennen wir keinen Entwurf daz
 - **Für wen:** Alles Wichtige im Betrieb muss mitgehen. Sind die Schulden höher als das Vermögen, geht es nicht ganz ohne Steuer. Der Antrag muss da sein, bevor die GmbH ihre erste steuerliche Schlussbilanz dafür abgibt.
 - **Kosten und Fallen:** Verkaufst du die Anteile in den ersten 7 Jahren, kommt die Steuer nach: im ersten Jahr ganz, danach je volles Jahr ein Siebtel weniger. Auch hier gelten die Anteile ohne den jährlichen Nachweis als verkauft. Wird ein wichtiger Teil zurückbehalten, gilt die Regel gar nicht.
 - **Rechtslage:** Steht so im Gesetz.
-- **Rechnen:** Nicht im Programm. Mehr [auf der Seite dazu](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/einzelunternehmen-in-gmbh-umwandeln-2026.md).
+- **Rechnen:** `pnpm steuern einbringung beispiel/einbringung-2027.json`, mehr [auf der Seite dazu](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/einzelunternehmen-in-gmbh-umwandeln-2026.md).
 - **Quelle:** [§ 20 UmwStG](https://www.gesetze-im-internet.de/umwstg_2006/__20.html), Abs. 1 bis 3; [§ 22 UmwStG](https://www.gesetze-im-internet.de/umwstg_2006/__22.html), Abs. 1 und 3; [Umwandlungssteuer-Erlass vom 02.01.2025 (EStH 2025, Anhang 28)](https://esth.bundesfinanzministerium.de/esth/2025/B-Anhaenge/Anhang-28/anhang-28.html), Rn. 20.06. Geprüft am 01.01.2027.
 
 ### Alte Verluste nach einem Einstieg behalten

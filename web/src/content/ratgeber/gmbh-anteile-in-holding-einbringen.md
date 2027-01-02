@@ -36,7 +36,7 @@ quellen:
     url: https://www.elster.de/eportal/formulare-leistungen/alleformulare
 ---
 
-Hier geht es um Gründer, die ihre Anteile privat halten und in Deutschland leben. Holding und GmbH sitzen auch hier.
+Hier geht es um Gründer, die ihre Anteile privat halten und in Deutschland leben. Holding und GmbH sitzen auch hier. Gibt es die GmbH noch nicht, hilft der [Vergleich für neue Projekte](/ratgeber/neues-projekt-selbststaendig-gmbh-oder-holding).
 
 ## Was vor der Einbringung stimmen muss
 

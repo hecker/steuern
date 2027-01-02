@@ -62,6 +62,8 @@ In jeder Zeile ergeben Steuern, Sozialabgaben, Kosten der Holding, was in Firma 
 | Holding | Ausschüttung an die Holding, ihre Steuern und Kosten, danach die zweite Ausschüttung an dich |
 | Mischung | erst das Gehalt, der Rest als Ausschüttung an dich oder, wenn sie die Anteile hält, an die Holding |
 
+**Ab wann kippt es?** Das Programm rechnet Gehalt, Ausschüttung und deine Mischungen mit anderem Betrag neu, bis zum ganzen Gewinn der Firma, auf 100 € genau. Ein Stück unter 1.000 €, auf dem ein anderer Weg etwas mehr lässt, steht nicht als eigene Grenze da. Gemessen wird nur am Geld auf deinem Konto. Was das Gehalt für Rente und Versicherung bringt, zählt nicht mit. Wege, die so nicht gehen, fallen weg. Bei einer UG sucht es keine Grenze, weil ein Viertel als Rücklage in der Firma bleibt.
+
 **Deine Steuer** ist der Unterschied zwischen deiner Einkommensteuer mit und ohne diesen Weg. Lohnsteuer und Kapitalertragsteuer, die die Firma einbehält, sind Vorauszahlungen darauf.
 
 **Kinder:** Auf jedem Weg prüft das Programm neu, ob Kindergeld oder Freibetrag mehr bringt, für jedes Kind einzeln ([§ 31 EStG](https://www.gesetze-im-internet.de/estg/__31.html)). Für den Soli zählen die Freibeträge immer. Ab dem zweiten Kind unter 25 sinkt dein Beitrag zur Pflegeversicherung.

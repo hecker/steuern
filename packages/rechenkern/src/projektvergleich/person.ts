@@ -7,14 +7,8 @@ import { EIN_PROZENT } from "../holding/format.ts";
 import { type Cent, anteil, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { abgerundet, gewerbesteuer, vomHundert } from "../holding/steuern.ts";
-import { verlustabzug, verrechneVerlust } from "../verluste/verlustabzug.ts";
+import { verlustabzug } from "../verluste/verlustabzug.ts";
 import type { Projektvergleichsdatei } from "./format.ts";
-
-/** So viel eines Gewinns über dem Sockel darf ein alter Verlust mindern. Nur bis 2027 sind es 70 %. */
-export function mindestbesteuerung(jahr: number, startjahr: number): number {
-  const w = ladeWissen("projektvergleich", startjahr);
-  return jahr >= w.wert("verlustGrenzeWiederAb") ? w.wert("verlustDarueberSpaeter") : ladeWissen("koerperschaftsteuer", startjahr).wert("verlustvortragDarueber");
-}
 
 export interface Privatjahr {
   /** Laufender Gewinn oder Verlust als Selbstständiger */
@@ -118,7 +112,7 @@ export class Person {
 
     // Erst gleicht sich alles im Jahr aus, der Rest geht in die nächsten Jahre (§ 2 Abs. 3, § 10d Abs. 2 EStG).
     const gesamt = summe(einkuenfte);
-    const verlust = verrechneVerlust(gesamt, x.verlustvortrag, wp.wert(splitting ? "verlustSockelZusammen" : "verlustSockel"), mindestbesteuerung(jahr, startjahr));
+    const verlust = verlustabzug("einkommensteuer", gesamt, x.verlustvortrag, jahr, splitting, startjahr);
     const einkommen = Math.max(gesamt, 0) - verlust.abzug - p.abzuege - beitraege.abziehbarCent;
 
     // Fünftelregelung (§ 34 Abs. 1 EStG). Was Verluste und Abzüge mindern, trifft zuerst die laufenden Einkünfte.

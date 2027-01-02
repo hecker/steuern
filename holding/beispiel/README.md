@@ -45,7 +45,7 @@ Der steuerliche Verlustvortrag beträgt nur 14.200 €: 300 € Verlust aus eine
 | **Ergebnis vor Steuern** | | **88.477,00** |
 
 - **Laufende Kosten:** Rechtsberatung 1.190 + 595 (offene Rechnung), Buchhaltungsprogramm 240 (nur das halbe Jahr, der Rest gehört zu 2027), Kontoführung 120, IHK 150, neue Rückstellung für Abschluss und Offenlegung 500. Alles brutto, weil die Holding keine Vorsteuer abziehen darf.
-- **Wandlung Gezeitenlabor am 30.06.:** 50.000 € Darlehen und 3.000 € Zinsen (2025 und 2026) werden zu Anteilen von 53.000 €. Die Wandlung selbst bringt keinen Gewinn. Das ist die überwiegende, aber nicht abschließend geklärte Sicht.
+- **Wandlung Gezeitenlabor am 30.06.:** 50.000 € Darlehen und 3.000 € Zinsen (2025 und 2026) werden zu Anteilen von 53.000 €. Die Wandlung selbst bringt keinen Gewinn. Ob das auch für die Steuer gilt, ist amtlich nicht geklärt.
 - **SAFE:** steht mit 10.000 € bei den sonstigen Ausleihungen. Auch das ist eine Annahme, siehe „Strittig“ im Wissen.
 - **Annahmen:** Die Zinsen mit Kim sind marktüblich und vorher schriftlich vereinbart. Alle Steuerbescheinigungen liegen vor. Kein verkaufter Anteil wurde früher von Kim eingebracht.
 

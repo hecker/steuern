@@ -22,6 +22,7 @@ import { WECHSEL_AUSSCHLUESSE } from "./beteiligungswechsel/format.ts";
 import { JAHR_AUSSCHLUESSE } from "./buchungen/format.ts";
 import { DARLEHENSVERTRAG_AUSSCHLUESSE } from "./darlehen/format.ts";
 import { DARLEHENSKRISE_AUSSCHLUESSE } from "./darlehenskrise/format.ts";
+import { WANDELDARLEHEN_AUSSCHLUESSE } from "./wandeldarlehen/format.ts";
 import { EIGENHEIM_AUSSCHLUESSE } from "./denkmal/format.ts";
 import { EST_AUSSCHLUESSE, PARTEISPENDEN_AUSSCHLUESSE } from "./einkommensteuer/format.ts";
 import { ERBFALL_AUSSCHLUESSE } from "./erbfall/format.ts";
@@ -35,6 +36,7 @@ import { DEPOT_AUSSCHLUESSE } from "./holding/depot/format.ts";
 import { AUSSCHLUESSE } from "./holding/format.ts";
 import { IMMOBILIENKAUF_AUSSCHLUESSE, VERMIETUNG_BEIM_KAUF_AUSSCHLUESSE } from "./immobilienkauf/format.ts";
 import { FEWO_VERGLEICH_AUSSCHLUESSE } from "./ferienwohnungsvergleich/format.ts";
+import { HAUS_AUSSCHLUESSE } from "./hausuebertragung/format.ts";
 import { PROJEKT_AUSSCHLUESSE, VORHANDENE_AUSSCHLUESSE } from "./projektvergleich/format.ts";
 import { IMMOBILIEN_AUSSCHLUESSE, KUERZUNG_FRAGEN } from "./immobilienvergleich/format.ts";
 import { IMMOBILIENVERKAUF_AUSSCHLUESSE } from "./immobilienverkauf/format.ts";
@@ -94,6 +96,7 @@ export const AUSSCHLUSSFRAGEN: Readonly<Record<string, readonly Fragentabelle[]>
   darlehensdatei: [immer(DARLEHENSVERTRAG_AUSSCHLUESSE)],
   einbringungsdatei: [immer(EINBRINGUNG_AUSSCHLUESSE)],
   darlehenskrisedatei: [immer(DARLEHENSKRISE_AUSSCHLUESSE)],
+  wandeldarlehensdatei: [immer(WANDELDARLEHEN_AUSSCHLUESSE)],
   einkommensteuerdatei: [immer(EST_AUSSCHLUESSE), nur("Im Abschnitt `parteispenden`, nur bei Zahlungen an Parteien oder Wählervereinigungen", PARTEISPENDEN_AUSSCHLUESSE), nur("Je Haus unter `denkmal`", EIGENHEIM_AUSSCHLUESSE)],
   erbfalldatei: [immer(ERBFALL_AUSSCHLUESSE)],
   ferienwohnungsvergleichsdatei: [immer(FEWO_VERGLEICH_AUSSCHLUESSE), nur("Unter `kuerzung`. Ein `true` bricht hier nicht ab, es heißt: keine erweiterte Kürzung", KUERZUNG_FRAGEN)],
@@ -102,6 +105,7 @@ export const AUSSCHLUSSFRAGEN: Readonly<Record<string, readonly Fragentabelle[]>
     nur("Dazu bei `freiberuflich`", FESTSTELLUNG_AUSSCHLUESSE.freiberuflich), nur("Dazu bei `vermietung`", FESTSTELLUNG_AUSSCHLUESSE.vermietung),
   ],
   finanzierungsvergleichsdatei: [immer(FINANZIERUNG_AUSSCHLUESSE)],
+  hausuebertragungsdatei: [immer(HAUS_AUSSCHLUESSE)],
   gewerbesteuerdatei: [immer(GEWST_AUSSCHLUESSE)],
   holdingdatei: [immer(AUSSCHLUESSE), nur("Unter `angaben` im `depot`", DEPOT_AUSSCHLUESSE)],
   immobilienkaufdatei: [immer(IMMOBILIENKAUF_AUSSCHLUESSE), nur("Bei der Vermietung", VERMIETUNG_BEIM_KAUF_AUSSCHLUESSE)],

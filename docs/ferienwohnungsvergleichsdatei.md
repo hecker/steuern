@@ -78,7 +78,7 @@ Beträge und Prozentsätze stehen in Anführungszeichen: `"300000,00"`, `"4,5"`.
 
 **Ganz geschenkt oder geerbt:** Trag bei `vertrag`, `anschaffungskosten` und `gebaeudekosten` ein, was für den letzten Kauf davor galt, z. B. für den Kauf deiner Eltern. Der Wert am Tag der Schenkung oder Erbschaft zählt nicht ([§ 23 Abs. 1 Satz 3 EStG](https://www.gesetze-im-internet.de/estg/__23.html), [§ 11d EStDV](https://www.gesetze-im-internet.de/estdv_1955/__11d.html)). `bisherAbgeschrieben` und `davonAbgezogen` sind die Beträge des Vorgängers und deine zusammen. Wurde die Wohnung nur zum Teil geschenkt oder gab es dafür eine Gegenleistung, bricht das Programm ab. Hing beim Erbe noch ein Kredit an der Wohnung, ist das keine Gegenleistung, die Restschuld kommt in `kredit` ([BMF vom 14.03.2006, Tz. 1, 23 und 24](https://esth.bundesfinanzministerium.de/esth/2025/B-Anhaenge/Anhang-13/I/inhalt.html)). Übernimmt jemand bei einer Schenkung den Kredit, bricht das Programm ab.
 
-**`steuersatzWechsel`** ist der Satz im Jahr, in dem die Wohnung in die Firma wechselt. `steuersatzVerkauf` gilt erst für den Verkauf am Ende. Geht jemand bis dahin in Rente, sind beide oft verschieden.
+**`steuersatzWechsel`** ist der Satz im Jahr, in dem die Wohnung in die Firma wechselt. `steuersatzVerkauf` gilt erst für den Gewinn aus dem Verkauf am Ende. Die Miete desselben Jahres rechnet das Programm mit `steuersatz`. Geht jemand bis dahin in Rente, sind beide oft verschieden.
 
 ## So rechnet das Programm
 

@@ -378,6 +378,7 @@ test("Wer Zahlen aus einem anderen Thema rechnet, steht in BAUT_AUF", () => {
   // Gehören zu keinem Thema oder brauchen keine fremden Antworten
   const OHNE: Record<string, string> = {
     abgabe: "prüft nur fertige Dateien, und jeder Befehl bricht dort selbst ab", akte: "liest Fristen aus fertigen Dateien für die Übersicht", ueberblick: "kein Thema, zeigt nur Buchungen",
+    hausuebertragung: "rechnet mit eigenen Angaben, und fragt nach der Schenkung selbst",
     finanzierungsvergleich: "rechnet mit eigenen Angaben, und fragt nach Darlehen und Schenkung selbst", "buecher/umsatzsteuer.ts": "stellt die Umsatzsteuer nur neben das Konto",
     "gmbh → holding": "nutzt nur dieselben Formeln für Steuern und Rücklage, nie eine Holdingdatei",
     "anlage-av → altersvorsorgedepot": "nutzt nur dieselbe Formel für die Zulage",

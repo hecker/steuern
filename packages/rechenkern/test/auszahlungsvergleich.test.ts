@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { ladeWissen } from "../src/gemeinsam/wissen.ts";
 import { AUSZAHLUNG_AUSSCHLUESSE, type Auszahlungsvergleich, type Auszahlungsweg, berechneAuszahlungsvergleich, monatsbeitraege } from "../src/index.ts";
+import { euro, pruefeKippgrenze, vorn } from "./kippgrenze-zweitrechnung.ts";
 
 type Felder = Record<string, unknown>;
 type Teile = { firma?: Felder; person?: Felder; gehalt?: Felder; holding?: Felder | null; ausschluss?: Felder };
@@ -336,4 +337,60 @@ test("Auszahlungsvergleich: Abbrüche", () => {
   bricht(datei({ ...PFLICHTIG, gehalt: { ...PFLICHTIG.gehalt, versicherung: { ...VERSICHERT, gesetzlichKrankenversichert: false } } }), /privater Krankenversicherung/);
   bricht(datei({ ...PFLICHTIG, gehalt: { ...PFLICHTIG.gehalt, versicherung: { ...VERSICHERT, weitereAnstellung: true } } }), /zweite Anstellung/);
   bricht(datei({}, { unbekannt: 1 }), /unbekannt/);
+});
+
+test("Auszahlungsvergleich: Die Kippgrenze von Hand und mit einem zweiten Rechenweg", () => {
+  const teile: Teile = { firma: { gewinn: "5000,00" }, person: { zuVersteuerndesEinkommen: "70000,00", andererLohn: "ich" }, holding: null };
+  const oben = (betrag: number): Felder => ({ betrag: euro(betrag), mischungen: [] });
+  const zahlen = (betrag: number): number[] => {
+    const a = rechne(teile, oben(betrag));
+    const beste = (art: string): number => Math.max(...wege(a, art).filter((x) => x.gehtNicht === null).map((x) => x.zahlen!.privatCent));
+    return [beste("gehalt"), beste("ausschuettung")];
+  };
+  // 4.100: Gehalt 341,66 im Monat = 4.099,92, davon 42 % gerundet 1.721 → 2.378,92. Ausschüttung: 1.224,83 Steuer der Firma und 494,57 eigene → 2.380,60
+  // 4.200: Gehalt 4.200 − 1.764 = 2.436,00. Ausschüttung 4.200 − 1.252,65 − 513,61 = 2.433,74
+  assert.deepEqual([zahlen(410_000), zahlen(420_000)], [[237_892, 238_060], [243_600, 243_374]]);
+  const k = rechne(teile, oben(300_000)).kippgrenze!;
+  assert.deepEqual([k.abschnitte.at(-1), k.jetzt, k.bis], [{ ab: 420_000, vorn: "Gehalt" }, 300_000, 500_000]);
+  pruefeKippgrenze({ ...k, abschnitte: k.abschnitte }, 10_000, 1, (x) => vorn({ Gehalt: zahlen(x)[0]!, Ausschüttung: zahlen(x)[1]! }));
+});
+
+test("Auszahlungsvergleich: Mit Mischungen stimmt die Kippgrenze mit einzelnen Läufen überein", () => {
+  const k = rechne().kippgrenze!;
+  assert.ok(k.abschnitte.length > 1);
+  pruefeKippgrenze(k, 10_000, 30, (x) => {
+    const a = rechne({}, { betrag: euro(x) });
+    const beste = (liste: Auszahlungsweg[]): number => Math.max(...liste.filter((y) => y.gehtNicht === null && y.zahlen?.bleibtInHoldingCent === 0).map((y) => y.zahlen!.privatCent));
+    const gemischt = new Map<string, number>();
+    for (const y of wege(a, "mischung")) {
+      if (y.gehtNicht !== null || !y.zahlen) continue;
+      const name = `${y.name.split("Rest: ")[0]}Rest: Ausschüttung`;
+      gemischt.set(name, Math.max(gemischt.get(name) ?? -Infinity, y.zahlen.privatCent));
+    }
+    return vorn({ Gehalt: beste(wege(a, "gehalt")), Ausschüttung: beste(wege(a, "ausschuettung")), ...Object.fromEntries(gemischt) });
+  });
+});
+
+test("Auszahlungsvergleich: Wo nichts zu vergleichen ist, steht der Grund", () => {
+  const ug = rechne({ firma: { rechtsform: "ug", stammkapital: "1000,00" } });
+  assert.equal(ug.kippgrenze, null);
+  assert.match(ug.kippgrenzeFehlt!, /Die UG behält .* ein Viertel als Rücklage/);
+  // Pflichtig: bis 2.000 € im Monat rechnet das Programm nicht. Bei 30 % Anteil gibt es höchstens 30 % vom Gewinn.
+  const gruende = rechne(PFLICHTIG).kippgrenze!;
+  assert.equal(gruende.abschnitte[0]!.vorn, null);
+  assert.match(gruende.nichtVerglichen.join(" "), /Versicherungspflicht ist bis 2\.000,00 € im Monat nicht gerechnet/);
+  assert.match(gruende.nichtVerglichen.join(" "), /Nach deinem Anteil/);
+});
+
+test("Auszahlungsvergleich: Auch ein kurzes Stück mit einer Mischung fehlt nicht, egal welcher Betrag in der Datei steht", () => {
+  const mit = (betrag: number, gewinn = "480000,00"): Auszahlungsvergleich => rechne({ firma: { gewinn } }, { betrag: euro(betrag), mischungen: [{ monatsgehalt: "5000,00" }] });
+  const MISCHUNG = "Gehalt 5.000,00 € im Monat, Rest: Ausschüttung";
+  const erwartet = [{ ab: 10_000, vorn: "Gehalt" }, { ab: 6_010_000, vorn: MISCHUNG }, { ab: 6_420_000, vorn: "Gehalt" }];
+  for (const betrag of [6_000_000, 6_160_000]) assert.deepEqual(mit(betrag).kippgrenze!.abschnitte, erwartet);
+  // Bei 61.600 € bleiben mit der Mischung 160,46 € mehr
+  const a = mit(6_160_000);
+  const beste = (art: string): number => Math.max(...wege(a, art).filter((x) => x.gehtNicht === null).map((x) => x.zahlen!.privatCent));
+  assert.deepEqual([beste("gehalt"), beste("mischung")], [4_318_096, 4_334_142]);
+  // Auch beim höchsten erlaubten Gewinn
+  assert.deepEqual(mit(6_000_000, "10000000,00").kippgrenze!.abschnitte.map((x) => x.vorn), ["Gehalt", MISCHUNG, "Gehalt"]);
 });

@@ -22,7 +22,7 @@ Zielfall: GmbH oder UG, Privatpersonen als Gesellschafter, keine Angestellten, w
 - **Struktur:** Organschaft, Umwandlung, Liquidation, mehr als 50 % der Holding-Anteile übertragen, Konzernabschluss, Beteiligung an Personengesellschaften.
 - **Eingebrachte Anteile:** Verkauf von Anteilen, die der Gesellschafter in den letzten sieben Jahren unter Wert eingebracht hat ([§ 22 UmwStG](https://www.gesetze-im-internet.de/umwstg_2006/__22.html)).
 - **Ausland:** ausländische Beteiligung, ausländischer Gesellschafter, Geschäftsleitung im Ausland.
-- **Ungeklärt:** Verkauf, Ausfall oder Abschreibung eines SAFE; Ausfall eines Darlehens an eine Gesellschaft, an der die Holding zu mehr als 25 % beteiligt ist oder war; mögliche verdeckte Gewinnausschüttung; Immobilien.
+- **Ungeklärt:** Verkauf oder Abschreibung eines SAFE, sein Ausfall nur mit mehr als 25 % Anteil ohne Nachweis; offene Zinsen eines ausgefallenen Darlehens bei mehr als 25 % Anteil; mögliche verdeckte Gewinnausschüttung; Immobilien.
 - **Depot:** Finanzunternehmen nach § 8b Abs. 7 KStG, Optionen und andere Derivate, Kredit auf das Depot, Fremdwährungskonten, Kapitalmaßnahmen, Staking und Lending. Aktien, Fonds, Anleihen und Kryptowerte ohne solche Fälle rechnet das Werkzeug ([`depot`](../docs/holdingdatei.md#depot)).
 
 Abbrechen heißt: Das Werkzeug nennt den Grund und gibt keine fertigen Steuerzahlen aus.

@@ -8,6 +8,7 @@ import { familienausgleich, kinderfreibetrag, kindergeld, vorsorge } from "../ei
 import { einkunft } from "../einkommensteuer/runden.ts";
 import { solidaritaetszuschlag, tariflicheEinkommensteuer } from "../einkommensteuer/tarif.ts";
 import { type Cent, alsEingabe, alsText, anteil, summe } from "../gemeinsam/geld.ts";
+import { type Kippbereich, type Kippsuche, type Kippwerte, sucheKippgrenze } from "../gemeinsam/kippgrenze.ts";
 import { type Quelle, type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
 import { EIN_PROZENT } from "../holding/format.ts";
 import { ausschuettung, dividendeSteuerfrei, dividendensteuer, gewerbesteuer, koerperschaftsteuer, ugRegelnGelten, ugRuecklage } from "../holding/steuern.ts";
@@ -67,6 +68,9 @@ export interface Auszahlungsvergleich {
   jahr: number;
   betragCent: Cent;
   gruppen: Auszahlungsgruppe[];
+  /** Gehalt, Ausschüttung und Mischungen nach dem Geld auf dem Konto. null: nicht gesucht, siehe `kippgrenzeFehlt` */
+  kippgrenze: Kippsuche | null;
+  kippgrenzeFehlt: string | null;
   annahmen: string[];
   hinweise: string[];
   quellen: Quelle[];
@@ -300,6 +304,34 @@ function einlagenweg(d: Datei, nachSteuern: Cent, firmensteuernCent: Cent, tarif
   return weg(`${name}${ausGewinn > 0 ? `, davon ${alsText(ausGewinn)} als Gewinn mit 25 % und Soli` : ""}`, { firmensteuernCent, privateSteuerCent: steuer, bleibtInFirmaCent: nachSteuern - betrag, privatCent: betrag - steuer });
 }
 
+/**
+ * Auf 100 € genau. Mehr als den Gewinn der Firma gibt es nicht. Bis 2 Millionen € Gewinn wird jede Stelle gerechnet, darüber höchstens 20.000:
+ * Eine Mischung liegt oft nur auf ein paar Tausend Euro vorn, kurz über den Kosten ihres Gehalts.
+ */
+function auszahlungsbereich(gewinn: Cent): Kippbereich {
+  const schritt = Math.min(10_000, gewinn - 1);
+  const teil = (stellen: number): Cent => schritt * Math.ceil((gewinn - schritt) / schritt / stellen);
+  const abstand = teil(20_000);
+  // Was kürzer ist als ein Hundertstel des Bereichs, höchstens 1.000 €, ist keine eigene Grenze.
+  return { von: schritt, bis: gewinn, schritt, abstand, mindestens: Math.max(Math.min(teil(100), 10 * schritt), abstand) };
+}
+
+/** Nur Wege, bei denen das Geld wirklich bei der Person ankommt und ihr gehört. Bei der Ausschüttung zählt die niedrigste mögliche Steuer. */
+function kontowerte(d: Datei, w: Wissen, tarifjahr: number): Kippwerte {
+  const moeglich = (wege: readonly Auszahlungsweg[]): Cent[] => wege.flatMap((x) => (x.gehtNicht === null && x.zahlen && x.zahlen.bleibtInHoldingCent === 0 ? [x.zahlen.privatCent] : []));
+  const { gehalt, mischung } = gehaltsgruppen(d, w, tarifjahr);
+  const ausschuettung = ausschuettungswege(d.firma.inhaber === "ich" ? "ich" : "holding", d, OHNE_GEHALT, tarifjahr);
+  const [g, a] = [moeglich(gehalt.wege), moeglich(ausschuettung)];
+  if (g.length === 0) return versicherungspflichtig(d) ? `Ein Gehalt mit Versicherungspflicht ist bis ${alsText(ladeWissen("lohn", d.jahr).wert("uebergangsbereichBis"))} im Monat nicht gerechnet.` : gehalt.wege[0]!.gehtNicht!;
+  if (a.length === 0) return d.betrag > anteil(d.firma.gewinn, d.firma.anteil, GANZ) ? "Nach deinem Anteil steht dir nicht so viel vom Gewinn zu, dass eine Ausschüttung in dieser Höhe geht." : "Die Ausschüttung deckt Kosten und Steuern der Holding nicht.";
+  const gemischt = d.mischungen.flatMap((m): [string, Cent][] => {
+    const name = `Gehalt ${alsText(m)} im Monat, Rest: `;
+    const x = moeglich(mischung.wege.filter((y) => y.name.startsWith(name)));
+    return x.length === 0 ? [] : [[`${name}Ausschüttung`, Math.max(...x)]];
+  });
+  return { Gehalt: Math.max(...g), [d.firma.inhaber === "ich" ? "Ausschüttung" : "Ausschüttung über die Holding"]: Math.max(...a), ...Object.fromEntries(gemischt) };
+}
+
 const ABSCHLUSS = "Der Gewinn bleibt als Gewinn der Firma stehen. Schüttet sie ihn später aus, fällt die Steuer auf die Ausschüttung noch an. Sie fehlt in dieser Zeile.";
 
 /** Vergleicht alle Wege mit den Annahmen der Datei. */
@@ -374,9 +406,12 @@ export function berechneAuszahlungsvergleich(inhalt: string): Auszahlungsverglei
     mischung,
   ];
 
+  const ruecklage = ug || (f.inhaber !== "ich" && d.holding !== null && ugRegelnGelten(d.holding.rechtsform, d.holding.stammkapital, jahr));
   const gehaltJahr = gehalt.wege[0]?.zahlen ? hoechstesGehalt(d, w) * 12 : 0;
   return {
     art: "auszahlungsvergleich", name: d.name, jahr, betragCent: d.betrag, gruppen: gruppen.filter((g) => g.wege.length > 0),
+    kippgrenze: ruecklage ? null : sucheKippgrenze({ was: "betrag", titel: "Betrag vom Gewinn der Firma, vor Steuern", jetzt: d.betrag }, auszahlungsbereich(f.gewinn), (betrag) => kontowerte({ ...d, betrag }, w, tarifjahr)),
+    kippgrenzeFehlt: ruecklage ? "Keine Grenze gesucht: Die UG behält bei einer Ausschüttung ein Viertel als Rücklage. Dieses Geld gehört dir noch nicht, ist aber auch nicht weg. Deshalb lassen sich die Wege nicht an einem Betrag messen." : null,
     annahmen: [
       `Jeder Weg beginnt mit denselben ${alsText(d.betrag)} vom Gewinn der Firma vor Steuern. Es ist der letzte Teil ihres Gewinns von ${alsText(f.gewinn)}.`,
       `Deine Steuer ist der Unterschied zwischen deiner Steuer mit und ohne diesen Weg, bei ${alsText(p.zuVersteuerndesEinkommen)} anderem zu versteuernden Einkommen${p.zusammenveranlagung ? " von euch beiden" : ""}. Einbehaltene Lohnsteuer und Kapitalertragsteuer sind nur Vorauszahlungen darauf.`,

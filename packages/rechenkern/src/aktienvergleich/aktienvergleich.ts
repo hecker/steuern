@@ -1,10 +1,11 @@
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, summe } from "../gemeinsam/geld.ts";
+import { JAHRESBEREICH, type Kippsuche, type Kippwerte, betragsbereich, sucheKippgrenze, unabhaengigVon } from "../gemeinsam/kippgrenze.ts";
 import { type Quelle, type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
 import { ANTEILSVERLUST_QUELLEN, type Anteilsverlust, SATZ_BEI_VERLUST, anteilsverlust } from "../holding/anteilsverlust.ts";
 import { EIN_PROZENT } from "../holding/format.ts";
 import { AKTIEN_NICHT_UNTERSTUETZT, ANLAGE_NICHT_UNTERSTUETZT, type Aktienvergleichsdatei, type Anlageart, type Geldherkunft } from "./format.ts";
-import { leseAktienvergleich } from "./lesen.ts";
+import { HOECHSTE_ANLAGE, leseAktienvergleich } from "./lesen.ts";
 import { type Holdingjahr, Holdingweg, type Privatjahr, Privatweg, abgeltungsteuer, koerperschaftsteuersatz } from "./wege.ts";
 
 export { type Holdingjahr, type Privatjahr, abgeltungsteuer, koerperschaftsteuersatz } from "./wege.ts";
@@ -47,14 +48,17 @@ export interface Aktienvergleich {
   einlage?: Holdingergebnis;
   /** Nur Bitcoin: der private Weg, wenn der Entwurf Gesetz würde. Kein geltendes Recht */
   geplant?: { steuernCent: Cent; nachVerkaufCent: Cent };
+  /** Am meisten privat auf dem Konto, wenn am Ende alles ausgezahlt ist */
+  kippgrenzen: Kippsuche[];
   annahmen: string[];
   hinweise: string[];
   nichtUnterstuetzt: readonly string[];
   quellen: Quelle[];
 }
 
-export function berechneAktienvergleich(inhalt: string): Aktienvergleich {
-  const d = leseAktienvergleich(inhalt);
+interface Wege { verlauf: Vergleichsjahr[]; eingezahlt: Cent; steuerAmAnfang: Cent; privatesGeld: Cent; privat: Privatweg; inHolding: Holdingergebnis; zurueck: Holdingergebnis | null }
+
+function rechneWege(d: Aktienvergleichsdatei): Wege {
   const w = ladeWissen("aktienvergleich", d.startjahr);
   const ausHolding = d.herkunft === "holding";
   const verlauf: Vergleichsjahr[] = [];
@@ -83,7 +87,6 @@ export function berechneAktienvergleich(inhalt: string): Aktienvergleich {
     eingezahlt += nachgelegt;
     verlauf.push({ jahr, koerperschaftsteuersatz: koerperschaftsteuersatz(jahr, w), privat: mit(privat, p.jahr), holding: mit(holding, h.jahr), ...(einlage && e ? { einlage: mit(einlage, e.jahr) } : {}) });
   }
-  if (holding.wert < 0 || (einlage && einlage.wert < 0)) throw new SteuernFehler("Die Kosten der Holding sind höher als ihr ganzes Vermögen. Ein Vergleich ergibt so keinen Sinn.");
 
   const ergebnis = (weg: Holdingweg, jahre: readonly Holdingjahr[]): Holdingergebnis => {
     // Erst der Gewinn, dann die Einlagen (§ 27 Abs. 1 Satz 3 KStG). Die Rückzahlung der Einlagen ist steuerfrei.
@@ -101,9 +104,45 @@ export function berechneAktienvergleich(inhalt: string): Aktienvergleich {
       anteilsverlust: verlust, privatAusgeschuettetCent: weg.wert - steuerAusschuettung + (verlust?.gespartCent ?? 0),
     };
   };
+  return {
+    verlauf, eingezahlt, steuerAmAnfang, privatesGeld, privat, inHolding: ergebnis(holding, verlauf.map((v) => v.holding)),
+    zurueck: einlage ? ergebnis(einlage, verlauf.flatMap((v) => v.einlage ?? [])) : null,
+  };
+}
+
+/** Der höchste Satz, den die Datei bei „steuersatzVerlust“ zulässt */
+const HOECHSTER_SATZ = 50 * EIN_PROZENT;
+
+/** Privat auf dem Konto je Weg, genau wie in der Tabelle */
+function endwerte(d: Aktienvergleichsdatei): Kippwerte {
+  if (d.herkunft === "privat" && d.steuersatzVerlust === null) {
+    return unabhaengigVon(endwerte({ ...d, steuersatzVerlust: 0 }), endwerte({ ...d, steuersatzVerlust: HOECHSTER_SATZ }), "Aus der Holding kommt dort weniger zurück, als eingezahlt ist. Wer vorn liegt, hängt dann an „steuersatzVerlust“, und der fehlt in der Datei.");
+  }
+  const { privat, inHolding, zurueck } = rechneWege(d);
+  return { Privat: privat.wert, Holding: inHolding.privatAusgeschuettetCent, ...(zurueck ? { "Zurück eingelegt": zurueck.privatAusgeschuettetCent } : {}) };
+}
+
+/** So weit wird mindestens gesucht. Die festen Kosten der Holding zählen erst bei größeren Beträgen wenig. */
+const MINDESTENS_BIS = 100_000_000;
+
+const kippgrenzen = (d: Aktienvergleichsdatei): Kippsuche[] => [
+  sucheKippgrenze({ was: "jahre", titel: "Jahre bis zum Verkauf", jetzt: d.jahre }, JAHRESBEREICH, (jahre) => endwerte({ ...d, jahre })),
+  sucheKippgrenze(
+    { was: "betrag", titel: "Betrag am Anfang, bei gleichen Kosten der Holding", jetzt: d.anlagebetrag },
+    // Die Gründungskosten müssen in den Betrag passen.
+    betragsbereich(Math.min(Math.ceil((d.gruendungskosten + 1) / 100_000) * 100_000, d.anlagebetrag), Math.min(Math.max(4 * d.anlagebetrag, MINDESTENS_BIS), HOECHSTE_ANLAGE)),
+    (anlagebetrag) => endwerte({ ...d, anlagebetrag }),
+  ),
+];
+
+export function berechneAktienvergleich(inhalt: string): Aktienvergleich {
+  const d = leseAktienvergleich(inhalt);
+  const w = ladeWissen("aktienvergleich", d.startjahr);
+  const ausHolding = d.herkunft === "holding";
   const bis = d.startjahr + d.jahre - 1;
-  const inHolding = ergebnis(holding, verlauf.map((v) => v.holding));
-  const zurueck = einlage ? ergebnis(einlage, verlauf.flatMap((v) => v.einlage ?? [])) : null;
+  const { verlauf, eingezahlt, steuerAmAnfang, privatesGeld, privat, inHolding, zurueck } = rechneWege(d);
+  // Bei der Suche nach der Grenze zählt so ein Weg mit, er liegt dann hinten.
+  if (inHolding.bleibtInHoldingCent < 0 || (zurueck && zurueck.bleibtInHoldingCent < 0)) throw new SteuernFehler("Die Kosten der Holding sind höher als ihr ganzes Vermögen. Ein Vergleich ergibt so keinen Sinn.");
   const steuernPrivat = summe(verlauf.map((v) => v.privat.steuerCent));
   const bitcoinsteuer = verlauf.at(-1)?.privat.steuerCent ?? 0;
   return {
@@ -115,6 +154,7 @@ export function berechneAktienvergleich(inhalt: string): Aktienvergleich {
       einlage: zurueck,
     } : {}),
     ...(d.anlage.art === "bitcoin" ? { geplant: { steuernCent: privat.steuerNachEntwurf, nachVerkaufCent: privat.wert + bitcoinsteuer - privat.steuerNachEntwurf } } : {}),
+    kippgrenzen: kippgrenzen(d),
     annahmen: annahmen(d, bis),
     hinweise: [
       "Das ist eine Rechnung mit deinen Annahmen, keine Empfehlung. Andere Annahmen können das Ergebnis umdrehen.",
@@ -143,7 +183,7 @@ function quellenFuer({ anlage, startjahr }: Aktienvergleichsdatei, mitVerlust: b
   const dazu: readonly string[] = { aktien: [], "auslaendische-aktien": ["kstg26"], aktienfonds: fonds, mischfonds: fonds, bitcoin }[anlage.art];
   const eigene = Object.entries(ladeWissen("aktienvergleich", startjahr).datei.quellen).filter(([name]) => ![...fonds, ...bitcoin, "kstg26", ...ANTEILSVERLUST_QUELLEN].includes(name) || dazu.includes(name) || (mitVerlust && ANTEILSVERLUST_QUELLEN.includes(name)));
   const { bzst, estg34c } = ladeWissen("wertpapiere", startjahr).datei.quellen;
-  return [...eigene.map(([, q]) => q), ...(anlage.art === "auslaendische-aktien" ? [estg34c, bzst].filter((q) => q !== undefined) : [])];
+  return [...eigene.map(([, q]) => q), ladeWissen("verluste", startjahr).datei.quellen["wachstumschancen"]!, ...(anlage.art === "auslaendische-aktien" ? [estg34c, bzst].filter((q) => q !== undefined) : [])];
 }
 
 function annahmen(d: Aktienvergleichsdatei, bis: number): string[] {

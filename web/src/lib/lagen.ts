@@ -11,7 +11,7 @@ export const lagen: Record<Lage, { name: string; titel: string; suchtitel: strin
     titel: 'Steuern für Selbstständige',
     suchtitel: 'Steuern für Selbstständige: Anleitungen mit Beispiel',
     beschreibung:
-      'Voranmeldung, EÜR, Belege, Laptop und Kosten vor dem Start: Anleitungen für Freiberufler und Gewerbe, mit Beispielrechnung und amtlichen Quellen.',
+      'Voranmeldung, EÜR, Belege, Kosten vor dem Start und die Frage nach der GmbH: Anleitungen für Freiberufler und Gewerbe, mit Beispielrechnung und amtlichen Quellen.',
     text: 'Zwei Aufgaben kommen regelmäßig: die Umsatzsteuer während des Jahres und der Gewinn danach. Fang mit der Voranmeldung an, sie hat die engste Frist. Als Kleinunternehmer fällt sie normalerweise weg, dann reicht der Einstieg mit der EÜR.',
   },
   'gmbh-holding': {
@@ -35,7 +35,7 @@ export const lagen: Record<Lage, { name: string; titel: string; suchtitel: strin
     titel: 'Immobilien vermieten, überschreiben und erben',
     suchtitel: 'Steuern bei Immobilien: vermieten, schenken, erben',
     beschreibung:
-      'Wohnung oder Haus vermieten, überschreiben oder erben: Anleitungen zu Anlage V, Nießbrauch und Elternhaus, mit Beispielen und amtlichen Quellen.',
+      'Wohnung, Haus oder Ferienwohnung vermieten, überschreiben, erben: Anleitungen zu Anlage V, Nießbrauch und Firma, mit Beispielen und amtlichen Quellen.',
     text: 'Vermietest du, versteuerst du, was nach den Kosten von der Miete übrig bleibt. Überschreibst oder erbst du ein Haus, geht es um Schenkung- und Erbschaftsteuer. Dort zählen der Wert, die Freibeträge und ob jemand selbst darin wohnt.',
   },
   geldanlage: {

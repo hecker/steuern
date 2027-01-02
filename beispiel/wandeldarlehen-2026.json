@@ -1,0 +1,43 @@
+{
+  "format": "steuern-wandeldarlehen/1",
+  "gesellschaft": "Kranichwerk GmbH (erfunden)",
+  "darlehen": "Wandeldarlehen Kranichwerk",
+  "art": "wandeldarlehen",
+  "gezahltAm": "2025-01-01",
+  "gezahlt": "50000,00",
+  "zinslos": false,
+  "zinsenOffen": "4500,00",
+  "ereignis": "wandlung",
+  "datum": "2026-07-01",
+  "geldgeber": {
+    "art": "privat",
+    "name": "Ronja Ahlers (erfunden)",
+    "hoechsterAnteil": "0",
+    "mittelbar": false
+  },
+  "wandlung": {
+    "neuerAnteil": "2,5",
+    "zuzahlung": "625,00",
+    "zinsen": "gewandelt",
+    "zinsenVollWert": true,
+    "wertDerAnteile": "68750,00",
+    "nachweis": "Preis je Anteil in derselben Finanzierungsrunde",
+    "mitAbschlag": true
+  },
+  "ausschluss": {
+    "gewinnabhaengig": false,
+    "wertpapier": false,
+    "teilweise": false,
+    "geaendert": false,
+    "nichtAusgezahlt": false,
+    "andereAnteile": false,
+    "verkaufBesonders": false,
+    "betriebsvermoegen": false,
+    "sicherheit": false,
+    "ausland": false,
+    "fremdwaehrung": false,
+    "andereBeteiligte": false,
+    "anteileUebertragen": false,
+    "finanzunternehmen": false
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "format": "steuern-wandeldarlehen/1",
+  "gesellschaft": "Kranichwerk GmbH (erfunden)",
+  "darlehen": "Wandeldarlehen Kranichwerk",
+  "art": "wandeldarlehen",
+  "gezahltAm": "2025-10-01",
+  "gezahlt": "40000,00",
+  "zinslos": false,
+  "zinsenOffen": "1200,00",
+  "ereignis": "ausfall",
+  "datum": "2026-10-01",
+  "geldgeber": {
+    "art": "holding",
+    "name": "Ulmenhain Beteiligungen GmbH (erfunden)",
+    "hoechsterAnteil": "0",
+    "nahestehend": false
+  },
+  "ausfall": {
+    "grund": "mangels-masse-abgelehnt"
+  },
+  "ausschluss": {
+    "gewinnabhaengig": false,
+    "wertpapier": false,
+    "teilweise": false,
+    "geaendert": false,
+    "nichtAusgezahlt": false,
+    "andereAnteile": false,
+    "verkaufBesonders": false,
+    "betriebsvermoegen": false,
+    "sicherheit": false,
+    "ausland": false,
+    "fremdwaehrung": false,
+    "andereBeteiligte": false,
+    "anteileUebertragen": false,
+    "finanzunternehmen": false
+  }
+}

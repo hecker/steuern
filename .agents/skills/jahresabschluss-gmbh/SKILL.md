@@ -64,7 +64,7 @@ Fehlen Vorjahreswerte, nicht mit 0 weitermachen, sondern fragen.
 - **Über den Jahreswechsel:** Gilt eine Rechnung für einen Zeitraum, z. B. Versicherung, Software-Abo, Wartung? Dann braucht es `abgrenzungen`. Was im Vorjahr bezahlt wurde und noch weiterläuft, steht unter `vorjahr.abgegrenzt`. Frag dort nach dem ersten Tag laut Rechnung (`von`).
 - **Rückstellungen:** Welche Kosten gehören in das Jahr, aber die Rechnung fehlt noch? Frag nach Jahresabschluss, Steuererklärungen, nicht genommenem Urlaub. Den Betrag nennt der Mensch.
 - **Alte Rückstellungen:** Kam die Rechnung, und wie hoch war sie?
-- **Verzicht auf ein Darlehen:** Hat ein Gesellschafter in diesem Jahr verzichtet, oder gab es einen Rangrücktritt? Dann zuerst `.agents/skills/darlehenskrise/SKILL.md`.
+- **Verzicht auf ein Darlehen oder Zinsen:** Hat ein Gesellschafter in diesem Jahr verzichtet, oder gab es einen Rangrücktritt? Dann zuerst `.agents/skills/darlehenskrise/SKILL.md`.
 - **Gesellschafter:** Gehalt, Miete und Darlehen vorher schriftlich vereinbart und so, wie es auch ein Fremder machen würde? Bei Nein hier aufhören.
 - **Waren:** Ist etwas unverkäuflich oder weniger wert als im Einkauf?
 - **Zinsen an Gesellschafter:** Nur für die E-Bilanz: Wie viel Zinsen bekam wer für dieses Jahr, und hält die Person mehr als 25 %?

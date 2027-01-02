@@ -65,7 +65,7 @@ Fehlen Vorjahreswerte, nicht mit 0 weitermachen, sondern fragen. Ausnahme: Der M
 - **Beteiligungen:** Wie viel Prozent am 1. Januar, auf alle Nachkommastellen? Was kam im Jahr dazu, auf einmal oder in Schritten? Bei 10 % und 15 % liegen Steuergrenzen.
 - **Dividenden:** Liegt die Steuerbescheinigung vor? Steht darin ein Betrag aus dem Einlagekonto? Ist eine Dividende beschlossen, aber noch nicht gezahlt?
 - **Verkauf:** Wie viele Anteile von wie vielen? Preis ganz bezahlt? Kosten? Wurden die Anteile vom Gesellschafter in die Holding eingebracht? Bei Ja frag nach Sperrfrist und jährlichem Nachweis, dafür gibt es `.agents/skills/anteilstausch/SKILL.md`.
-- **Wert:** Geht es einer Beteiligung dauerhaft schlecht? Womit lässt sich das belegen? Sind Darlehen gefährdet? Ist eines ausgefallen oder hat die Holding darauf verzichtet, dann zuerst `.agents/skills/darlehenskrise/SKILL.md`.
+- **Wert:** Geht es einer Beteiligung dauerhaft schlecht? Womit lässt sich das belegen? Sind Darlehen gefährdet? Ist eines ausgefallen oder hat die Holding darauf verzichtet, dann zuerst `.agents/skills/darlehenskrise/SKILL.md`. Wurde ein Wandeldarlehen oder SAFE umgewandelt, verkauft oder ist es ausgefallen, dann zuerst `.agents/skills/wandeldarlehen/SKILL.md`.
 - **Anzeichen für weniger Wert:** Frag bei jeder Beteiligung danach, z. B. hohe Verluste, Geldnot, eine Finanzierungsrunde zu niedrigerem Preis.
 - **Eigenes Stammkapital:** Wie hoch ist es laut Gesellschaftsvertrag, und ist es voll eingezahlt? Lass nachsehen und trag die Zahl in `stammkapitalLautVertrag` ein, nicht den Wert aus der alten Bilanz. Fehlt noch etwas aus der Gründung, lies `einlagen` in `docs/abschlussdatei.md` und frag, was in diesem Jahr eingefordert und gezahlt wurde. Fehlt etwas aus einer Erhöhung, hier aufhören. Nie den eingezahlten Teil eintragen und nie deshalb die Rechtsform ändern.
 - **Offene Einlage:** Ist die Stammeinlage jeder Beteiligung voll eingezahlt? Wenn nein: Wie viel fehlt, und wie viel davon hat die Gesellschaft schon angefordert?
@@ -109,7 +109,7 @@ Die Wahl gilt für alle solchen Rechnungen zusammen. Hatte schon das Vorjahr abg
 
 Ob ein Kauf oder Verkauf sinnvoll ist, beantwortest du nicht.
 
-**SAFE oder Wandlung:** Das ist steuerlich nicht abschließend geklärt. Erkläre die Möglichkeiten aus `holding/wissen/README.md`, Abschnitt 9, und lass den Menschen wählen. Wähle nie selbst.
+**SAFE oder Wandlung:** Das ist amtlich nicht geklärt. Erkläre die Möglichkeiten aus `holding/wissen/README.md`, Abschnitt 9. Beim SAFE wählt der Mensch, nie du. Eine Wandlung rechnet das Programm nur ohne Gewinn. Sag das und nenn den Betrag der anderen Ansicht aus der Ausgabe. Will er ihr folgen, braucht er eine Steuerberatung.
 
 ## 4. Datei schreiben
 

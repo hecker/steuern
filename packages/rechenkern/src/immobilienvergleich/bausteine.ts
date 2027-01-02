@@ -77,13 +77,8 @@ export function zehnjahresfrist(anschaffung: Tag, verkauf: Tag, haltefristJahre:
   return { steuerpflichtig: verkauf <= fristende, steuerfreiAb: plusTage(sicher, 1) };
 }
 
-export function mitVerlusten(steuer: "koerperschaftsteuer" | "gewerbesteuer", gewinn: Cent, vortrag: Cent, jahr: number, startjahr: number, saetze: Wissen): { rest: Cent; zuVersteuern: Cent } {
-  const sockel = saetze.wert("verlustSockel");
-  if (gewinn > sockel && vortrag > sockel) {
-    throw new SteuernFehler(`Firma ${jahr}: Gewinn und alte Verluste liegen beide über 1 Million €. Der begrenzte Verlustabzug wird hier nicht unterstützt.`);
-  }
-  // Ohne diesen Fall ist der Abzug immer voll, egal welcher Satz über dem Sockel gilt.
-  const { abzug, rest } = verlustabzug(steuer, gewinn, vortrag, startjahr);
+export function mitVerlusten(steuer: "koerperschaftsteuer" | "gewerbesteuer", gewinn: Cent, vortrag: Cent, jahr: number, startjahr: number): { rest: Cent; zuVersteuern: Cent } {
+  const { abzug, rest } = verlustabzug(steuer, gewinn, vortrag, jahr, false, startjahr);
   return { rest, zuVersteuern: Math.max(gewinn, 0) - abzug };
 }
 
@@ -120,7 +115,7 @@ export function rechneVermieter(a: Vermieterangaben): { jahre: Firmenjahr[]; kon
     const verdeckt = a.verdecktCent?.[i] ?? 0;
     const verkaufsgewinn = letztes ? summe([v.preisCent, -v.kostenCent, -v.buchwertCent]) : 0;
     const einkommen = summe([o.mieteCent, -o.kostenCent, -firmenkosten[i]!, -k.zinsenCent, -o.abschreibungCent, verkaufsgewinn, verdeckt]);
-    const verrechnet = mitVerlusten("koerperschaftsteuer", einkommen, vortrag, o.jahr, startjahr, saetze);
+    const verrechnet = mitVerlusten("koerperschaftsteuer", einkommen, vortrag, o.jahr, startjahr);
     vortrag = verrechnet.rest;
     const { kst, soli } = firmensteuer(verrechnet.zuVersteuern, o.jahr, saetze);
 
@@ -129,7 +124,7 @@ export function rechneVermieter(a: Vermieterangaben): { jahre: Firmenjahr[]; kon
     let gewst = 0;
     // Die erweiterte Kürzung gibt es nur auf Antrag. In einem Verlustjahr bringt sie nichts, der Verlust bleibt dann für später.
     if (gewerbeertrag <= 0 || kuerzung === "keine" || (letztes && kuerzung === "ohne-verkaufsjahr")) {
-      const gewerbe = mitVerlusten("gewerbesteuer", gewerbeertrag, vortragGewerbe, o.jahr, startjahr, saetze);
+      const gewerbe = mitVerlusten("gewerbesteuer", gewerbeertrag, vortragGewerbe, o.jahr, startjahr);
       vortragGewerbe = gewerbe.rest;
       gewst = gewerbesteuer(gewerbe.zuVersteuern, a.hebesatz, startjahr).gewerbesteuer;
     }

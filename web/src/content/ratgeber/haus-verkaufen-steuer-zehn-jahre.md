@@ -76,6 +76,7 @@ Einer der beiden Wege reicht:
 - **Kurz vor dem Verkauf ein Zimmer vermieten.** Eine Grenze, bis zu der das nicht schadet, gibt es nicht.
 - **Viele Objekte verkaufen.** Sind es mehr als drei in fünf Jahren, ist das in der Regel ein Gewerbe, und die Regeln für private Verkäufe gelten nicht. Geerbtes und lange Vermietetes zählt meist nicht mit.
 - **Zwei Fristen verwechseln.** Hast du das [Elternhaus steuerfrei geerbt](/ratgeber/elternhaus-erben-steuerfrei), kann ein Verkauf in den ersten zehn Jahren Erbschaftsteuer auslösen, auch wenn die Einkommensteuer keine Rolle spielt.
+- **Die zehn Jahre auf eine Firma übertragen.** Für UG und GmbH gilt die Frist nicht. Was das ausmacht, zeigt das Beispiel zur [Ferienwohnung](/ratgeber/ferienwohnung-privat-oder-gmbh).
 
 ## Wann du Hilfe holen solltest
 

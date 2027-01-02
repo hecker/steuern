@@ -5,6 +5,7 @@ import { ABGABE_NICHT_UNTERSTUETZT } from "./abgabe/format.ts";
 import { FINANZIERUNG_AUSSCHLUESSE, FINANZIERUNG_NICHT_UNTERSTUETZT } from "./finanzierungsvergleich/format.ts";
 import { AUSZAHLUNG_AUSSCHLUESSE, AUSZAHLUNG_NICHT_UNTERSTUETZT } from "./auszahlungsvergleich/format.ts";
 import { FEWO_VERGLEICH_AUSSCHLUESSE, FEWO_VERGLEICH_NICHT_UNTERSTUETZT } from "./ferienwohnungsvergleich/format.ts";
+import { HAUS_AUSSCHLUESSE, HAUS_NICHT_UNTERSTUETZT } from "./hausuebertragung/format.ts";
 import { PROJEKT_AUSSCHLUESSE, PROJEKT_NICHT_UNTERSTUETZT, VORHANDENE_AUSSCHLUESSE } from "./projektvergleich/format.ts";
 import { IMMOBILIEN_AUSSCHLUESSE, IMMOBILIEN_NICHT_UNTERSTUETZT } from "./immobilienvergleich/format.ts";
 import { AKTIEN_DEUTSCH_AUSSCHLUESSE, AKTIEN_IMMER_AUSSCHLUESSE, AKTIEN_NICHT_UNTERSTUETZT, ANLAGE_AUSSCHLUESSE, ANLAGE_NICHT_UNTERSTUETZT } from "./aktienvergleich/format.ts";
@@ -37,6 +38,7 @@ import { EST_AUSSCHLUESSE } from "./einkommensteuer/format.ts";
 import { DATEV_NICHT_UNTERSTUETZT } from "./datev/format.ts";
 import { DATEV_LESEN_NICHT_UNTERSTUETZT } from "./datev/lesung.ts";
 import { DARLEHENSVERTRAG_AUSSCHLUESSE, DARLEHEN_NICHT_UNTERSTUETZT } from "./darlehen/format.ts";
+import { WANDELDARLEHEN_AUSSCHLUESSE, WANDELDARLEHEN_NICHT_UNTERSTUETZT } from "./wandeldarlehen/format.ts";
 import { DARLEHENSKRISE_AUSSCHLUESSE, DARLEHENSKRISE_NICHT_UNTERSTUETZT } from "./darlehenskrise/format.ts";
 import { NICHT_UNTERSTUETZT } from "./euer/euer.ts";
 import { VERKAUF_AUSSCHLUESSE, VERKAUF_AUSSCHLUESSE_HOLDING, VERKAUF_AUSSCHLUESSE_PRIVAT, VERKAUF_NICHT_UNTERSTUETZT } from "./firmenverkauf/format.ts";
@@ -465,11 +467,19 @@ export const umfang = (): readonly Umfang[] => [
   },
   {
     id: "darlehenskrise",
-    titel: "Darlehen an die eigene GmbH oder UG in der Krise: Verzicht, Rangrücktritt und Ausfall, Folgen für Firma und Geldgeber",
+    titel: "Darlehen an die eigene GmbH oder UG in der Krise: Verzicht auf Darlehen oder Zinsen, Rangrücktritt und Ausfall, Folgen für Firma und Geldgeber",
     fuerWen: "Gesellschafter, Familie oder Holding, die einer GmbH oder UG Geld geliehen haben. Das Jahr meint den Tag von Verzicht, Rangrücktritt oder Ausfall",
     jahre: unterstuetzteJahre("darlehenskrise"),
     nichtUnterstuetzt: DARLEHENSKRISE_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(DARLEHENSKRISE_AUSSCHLUESSE),
+  },
+  {
+    id: "wandeldarlehen",
+    titel: "Wandeldarlehen und SAFE aus Sicht des Geldgebers: Umwandlung in Anteile, Verkauf und Ausfall",
+    fuerWen: "Privatperson oder Holding, die einer jungen GmbH oder UG Geld gegeben hat, das zu Anteilen werden soll. Das Jahr meint den Tag von Umwandlung, Verkauf oder Ausfall",
+    jahre: unterstuetzteJahre("wandeldarlehen"),
+    nichtUnterstuetzt: WANDELDARLEHEN_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(WANDELDARLEHEN_AUSSCHLUESSE),
   },
   {
     id: "finanzierungsvergleich",
@@ -478,6 +488,14 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("finanzierungsvergleich"),
     nichtUnterstuetzt: FINANZIERUNG_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(FINANZIERUNG_AUSSCHLUESSE),
+  },
+  {
+    id: "hausuebertragung",
+    titel: "Haus oder Wohnung der Eltern: an das Kind oder in dessen Firma übertragen, geschenkt oder verkauft, im Vergleich",
+    fuerWen: "Eltern und ein erwachsenes Kind, dem die Firma (GmbH oder UG) allein gehört. Das Jahr meint die Übertragung",
+    jahre: unterstuetzteJahre("hausuebertragung"),
+    nichtUnterstuetzt: HAUS_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(HAUS_AUSSCHLUESSE),
   },
   {
     id: "verspaetet",

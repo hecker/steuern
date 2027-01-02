@@ -36,7 +36,7 @@ export const AUSSCHLUESSE = {
   abweichendesWirtschaftsjahr: "Das Geschäftsjahr endet nicht am 31.12., oder es ist aus einem anderen Grund als der Gründung kürzer als ein Jahr.",
   anderesVermoegen: "Immobilien, Edelmetalle oder andere Anlagen. Nicht gemeint sind Beteiligungen, Darlehen und der Abschnitt „depot“ mit börsennotierten Aktien, Fonds, Anleihen und Kryptowerten.",
   wertaufholung: "Eine früher abgeschriebene Beteiligung ist wieder mehr wert.",
-  ausleihungGefaehrdet: "Ein Darlehen, Wandeldarlehen oder SAFE ist ausgefallen oder gefährdet. Nicht gemeint ist, was als Vorgang „darlehen-verlust“ in der Datei steht, wenn der Rest sicher ist.",
+  ausleihungGefaehrdet: "Ein Darlehen, Wandeldarlehen oder SAFE ist ausgefallen oder gefährdet. Nicht gemeint ist, was als Vorgang „darlehen-verlust“ oder „zinsverzicht“ in der Datei steht, wenn der Rest sicher ist.",
   andereSteuerwerte: "Die Steuerbilanz weicht von der Handelsbilanz ab, z. B. bei Beteiligungen mit anderem steuerlichen Wert. Nicht gemeint ist die Abgrenzung kleiner Beträge, dafür gibt es „wahlrechte“, und das Depot, das seine Steuerwerte selbst nennt.",
   verdeckteAusschuettung: "Geschäfte mit dem Gesellschafter, die ein Fremder so nicht gemacht hätte (verdeckte Gewinnausschüttung).",
 } as const;
@@ -217,9 +217,16 @@ export type HoldingVorgang = Basis & (
   | { art: "abschlusskosten-vorjahr"; betrag: Cent; erledigt: boolean }
   | { art: "offene-rechnung-bezahlt"; betrag: Cent }
   | { art: "darlehen-auszahlung" | "darlehen-rueckzahlung" | "zinszahlung"; darlehen: string; betrag: Cent }
-  | { art: "wandlung"; darlehen: string; beteiligung: string; anteil: Prozent; zinsen: "gewandelt" | "bar"; mitAbschlag: boolean }
+  | { art: "wandlung"; darlehen: string; beteiligung: string; anteil: Prozent; zinsen: "gewandelt" | "bar"; mitAbschlag: boolean; /** Wert der Forderung am Tag der Wandlung, nur für den Hinweis auf die andere Ansicht */ wertDerForderung: Cent | null }
   /** Verzicht oder endgültiger Ausfall, Werte aus dem Befehl „darlehenskrise“. `gegenbeweis` nur über 25 % (§ 8b Abs. 3 Satz 7 KStG), sonst null */
-  | { art: "darlehen-verlust"; darlehen: string; betrag: Cent; anlass: "verzicht" | "ausfall"; werthaltig: Cent; beteiligung: string; hoechsterAnteil: Prozent; gegenbeweis: boolean | null }
+  /** `beteiligung`: null, wenn die Holding an der Firma nie Anteile hatte */
+  | { art: "darlehen-verlust"; darlehen: string; betrag: Cent; anlass: "verzicht" | "ausfall"; werthaltig: Cent; beteiligung: string | null; hoechsterAnteil: Prozent; gegenbeweis: boolean | null }
+  /** Verzicht auf schon entstandene Zinsen, Werte aus dem Befehl „darlehenskrise“ */
+  | { art: "zinsverzicht"; darlehen: string; beteiligung: string; betrag: Cent; werthaltig: Cent; hoechsterAnteil: Prozent }
+  /** Verzicht auf Zinsen, die noch nicht entstanden sind. Im Zeitraum entstehen keine. `bis` null: bis auf Weiteres */
+  | { art: "zinspause"; darlehen: string; von: Tag; bis: Tag | null }
+  /** Verkauf eines Darlehens oder Wandeldarlehens, Werte aus dem Befehl „wandeldarlehen“ */
+  | { art: "darlehen-verkauf"; darlehen: string; preis: Cent; kosten: Cent; hoechsterAnteil: Prozent; nahestehend: boolean }
   | { art: "bankzinsen"; betrag: Cent; kapitalertragsteuer: Cent; solidaritaetszuschlag: Cent }
   /** `gesellschafter`: null, wenn es nur einen gibt */
   | { art: "einlage"; betrag: Cent; gesellschafter: string | null }

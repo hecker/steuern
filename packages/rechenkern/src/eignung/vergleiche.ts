@@ -27,7 +27,7 @@ const a = (text: string, ...felder: string[]): Vergleichsangabe => ({ text, feld
 export const VERGLEICHE: readonly Vergleich[] = [
   {
     thema: "ferienwohnungsvergleich", skill: "ferienwohnungsvergleich", titel: "Ferienwohnung privat, in einer GbR, einer UG oder GmbH",
-    fragen: ["Lohnt sich eine Firma für die Ferienwohnung?", "Airbnb oder Ferienhaus privat oder über eine GmbH?", "Ab wann bleibt mit einer Firma mehr übrig?"],
+    fragen: ["Lohnt sich eine Firma für die Ferienwohnung?", "Airbnb oder Ferienhaus privat oder über eine GmbH?", "Ab wann bleibt mit einer Firma für die Ferienwohnung mehr übrig?"],
     passtWenn: "Die ganze Wohnung wird kurz an Gäste vermietet. Sie wird gekauft oder gehört dir schon.",
     entscheidend: [
       a("Gehört sie dir schon, und was ist sie wert oder was kostet sie?", "kauf.kaufpreis"),
@@ -40,7 +40,7 @@ export const VERGLEICHE: readonly Vergleich[] = [
   {
     thema: "immobilienvergleich", skill: "immobilienvergleich", titel: "Vermietete Wohnung oder Haus privat, in der Holding oder in einer eigenen GmbH",
     fragen: ["Wohnung kaufen und vermieten, privat oder über eine Firma?", "Lohnt sich eine Immobilien-GmbH?", "Haus in der Holding kaufen?"],
-    passtWenn: "Die Immobilie ist noch nicht gekauft und wird auf Dauer vermietet.",
+    passtWenn: "Die Immobilie ist noch nicht gekauft und wird auf Dauer vermietet. Nur eine Person kauft, Ehepaare zusammen gehen nicht.",
     entscheidend: [
       a("Kaufpreis und Kredit mit Zins", "kauf.kaufpreis", "kredit.betrag", "kredit.zinssatzPrivat"),
       a("Kaltmiete und Kosten im Jahr", "miete.imErstenJahr", "kosten.imErstenJahr"),
@@ -52,7 +52,7 @@ export const VERGLEICHE: readonly Vergleich[] = [
   {
     thema: "aktienvergleich", skill: "geldanlage", titel: "Aktien, ETFs und andere Fonds oder Bitcoin privat oder in der Holding",
     fragen: ["Aktien oder ETFs privat kaufen oder in der GmbH?", "Lohnt sich Bitcoin in der Holding?", "Depot privat oder in der Firma?"],
-    passtWenn: "Das Geld ist privat und schon versteuert, oder es liegt schon in der Holding.",
+    passtWenn: "Das Geld ist privat und schon versteuert, oder es liegt schon in der Holding. Die Holding hat keine anderen Einnahmen oder Kosten.",
     entscheidend: [
       a("Wie viel Geld, und wie viele Jahre?", "anlagebetrag", "jahre"),
       a("Annahme zu Kurs und Ausschüttung", "kursentwicklung", "dividende"),
@@ -80,6 +80,17 @@ export const VERGLEICHE: readonly Vergleich[] = [
       a("Frühere Geschenke der letzten zehn Jahre", "eltern.1.fruehere.0.wert"),
       a("Zins und Laufzeit, wenn es ein Darlehen wird", "darlehen.zinssatz", "darlehen.laufzeit"),
       a("Gewinn der Holding und Steuersätze von Eltern und Kind", "holding.gewinn", "eltern.0.steuersatz"),
+    ],
+  },
+  {
+    thema: "hausuebertragung", skill: "haus-der-eltern", titel: "Haus oder Wohnung der Eltern an das Kind oder in dessen GmbH oder UG geben, geschenkt oder verkauft",
+    fragen: ["Haus der Eltern in die GmbH übertragen: Spart das Schenkungsteuer?", "Elternhaus überschreiben oder abkaufen?", "Haus mit Nießbrauch schenken oder verkaufen?"],
+    passtWenn: "Das Haus ist noch nicht übertragen. Das Kind ist erwachsen, und die Firma gehört ihm allein.",
+    entscheidend: [
+      a("Was ist das Haus wert, und mit welchem Wert rechnet das Finanzamt?", "haus.marktwert", "haus.grundbesitzwert"),
+      a("Wann und für wie viel haben die Eltern gekauft, und wie viel ist abgeschrieben?", "kauf.kosten", "kauf.abgeschrieben"),
+      a("Zu welchem Preis, falls das Kind oder die Firma kauft?", "kaufpreis"),
+      a("Steuersätze von Eltern und Kind", "eltern.0.steuersatz", "kind.steuersatz"),
     ],
   },
   {
@@ -127,7 +138,7 @@ export const VERGLEICHE: readonly Vergleich[] = [
   {
     thema: "darlehenskrise", skill: "darlehenskrise", titel: "Darlehen an eine GmbH oder UG in der Krise: Verzicht, Rangrücktritt oder Ausfall",
     fragen: ["Auf mein Darlehen an die GmbH verzichten oder einen Rangrücktritt erklären?", "Die Firma kann mein Darlehen nicht zurückzahlen, spart das Steuern?"],
-    passtWenn: "Die GmbH oder UG kann das Geld vielleicht nicht zurückzahlen. Jede Datei zeigt einen Fall. Für Verzicht und Rangrücktritt nebeneinander braucht es zwei. Droht eine Insolvenz, geht rechtlicher Rat vor.",
+    passtWenn: "Die GmbH oder UG kann das Geld vielleicht nicht zurückzahlen. Jede Datei zeigt einen Fall. Für Verzicht und Rangrücktritt nebeneinander braucht es zwei. Kann das Geld zu Anteilen werden, passt „wandeldarlehen“. Droht eine Insolvenz, geht rechtlicher Rat vor.",
     entscheidend: [
       a("Um welchen Betrag geht es, und was ist das Darlehen jetzt noch wert?", "betrag", "verzicht.werthaltig"),
       a("Was war es wert, als die Krise begann?", "krise.wert"),
@@ -151,7 +162,8 @@ export const OHNE_VERGLEICH: readonly OhneVergleich[] = [
   { frage: "Firmenwagen oder privates Auto, Auto leasen oder kaufen?", stattdessen: "Die Werte für einen Firmenwagen der GmbH oder UG und das Auto im eigenen Betrieb.", themen: ["firmenwagen", "euer"] },
   { frage: "Kleinunternehmer bleiben oder mit Umsatzsteuer abrechnen?", stattdessen: "Die Voranmeldung für beides, aber nicht, was mehr übrig lässt.", themen: ["ustva"] },
   { frage: "Als Ehepaar zusammen oder getrennt abgeben, welche Steuerklasse?", stattdessen: "Die gemeinsame Erklärung, ohne Vergleich mit zwei einzelnen.", themen: ["est"] },
-  { frage: "Haus oder Vermögen jetzt verschenken oder später vererben?", stattdessen: "Die Steuer für eine Schenkung oder ein Erbe, je Fall eine Datei. Was später gilt, weiß niemand.", themen: ["schenkung"] },
+  { frage: "Haus oder Vermögen jetzt verschenken oder später vererben?", stattdessen: "Die Steuer für eine Schenkung oder ein Erbe, je Fall eine Datei. Die Wege zu Lebzeiten für ein Haus, auch in die Firma des Kindes, rechnet „hausuebertragung“. Was später gilt, weiß niemand.", themen: ["schenkung"] },
+  { frage: "Einem Start-up Geld als Wandeldarlehen oder SAFE geben oder gleich Anteile kaufen?", stattdessen: "Was Umwandlung, Verkauf und Ausfall für den Geldgeber bedeuten, privat oder als Holding, je Fall eine Datei.", themen: ["wandeldarlehen"] },
   { frage: "Firmenanteile privat oder über eine Holding verkaufen?", stattdessen: "Was bei einem Verkauf übrig bleibt, für den, dem die Anteile gehören, mit Prüfung der Sperrfrist.", themen: ["firmenverkauf"] },
   { frage: "Alten Riester-Vertrag behalten, kündigen oder umstellen?", stattdessen: "Zulagen und Abzug für das einzelne Jahr.", themen: ["anlage-av"] },
 ];

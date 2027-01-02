@@ -57,7 +57,8 @@ pnpm steuern auszahlungsvergleich ~/Steuerunterlagen/2027/auszahlung.json
 2. Zeig die ganze Tabelle. Erklär den Stern: Dieser Weg geht so nicht oder ist nicht gerechnet, mit Grund.
 3. Erklär, was nicht vergleichbar ist: Ein Darlehen der Firma ist geschuldetes Geld. Geld in Firma oder Holding ist noch nicht privat. Bei Rückzahlungen fehlt die Steuer, die eine spätere Ausschüttung kostet.
 4. Lies zu jedem Weg Bedingungen und Risiken vor, dann Annahmen und Hinweise.
-5. Biete weitere Läufe an, z. B. mit weniger Gewinn. Leg je Lauf eine Datei an.
+5. Nenn die Grenze unter „Ab wann kippt es?“: bei welchem Betrag Gehalt, Ausschüttung oder eine Mischung mehr auf dem Konto lässt. Sag dazu, dass sie nur das Geld zählt, nicht Rente, Versicherung oder Aufwand. Nenn keinen Weg den besten.
+6. Biete weitere Läufe an, z. B. mit weniger Gewinn. Leg je Lauf eine Datei an.
 
 Abzugeben gibt es dafür nichts.
 

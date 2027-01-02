@@ -36,18 +36,24 @@ jobs:
         run: node -p "'version=' + require('./package.json').version" >> "$GITHUB_OUTPUT"
   tests:
     needs: voraussetzungen
-    name: ${{ matrix.system }}, Node ${{ matrix.node }}, Teil ${{ matrix.teil }} von ${{ matrix.system == 'macos' && 2 || 3 }}
+    name: ${{ matrix.system }}, Node ${{ matrix.node }}, Teil ${{ matrix.teil }} von ${{ matrix.system == 'windows' && 5 || 3 }}
     strategy:
       fail-fast: false
       matrix:
         system: [ubuntu, windows, macos]
         node: ["22", latest]
-        # Node verteilt die Testdateien reihum auf die Teile. Windows ist mit Abstand am langsamsten. Für macOS gibt es wenige Rechner, dort reichen zwei Teile.
+        # scripts/testteil.ts verteilt die Testdateien nach ihrer Dauer auf die Teile. Windows ist mit Abstand am langsamsten und bekommt zwei Teile mehr.
         # Ändert sich die Zahl, dann auch im Namen des Jobs, beim Testaufruf und im Namen des Protokolls. Ein Test prüft, dass kein Teil fehlt.
-        teil: [1, 2, 3]
+        teil: [1, 2, 3, 4, 5]
         exclude:
+          - system: ubuntu
+            teil: 4
+          - system: ubuntu
+            teil: 5
           - system: macos
-            teil: 3
+            teil: 4
+          - system: macos
+            teil: 5
     runs-on: ${{ matrix.system }}-latest
     timeout-minutes: 15
     steps:
@@ -61,7 +67,7 @@ jobs:
           install: false
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
-      - run: pnpm exec node --test --test-shard=${{ matrix.teil }}/${{ matrix.system == 'macos' && 2 || 3 }} --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./scripts/testprotokoll.ts --test-reporter-destination=testprotokoll.md "packages/*/test/**/*.test.ts" "scripts/*.test.ts"
+      - run: pnpm exec node scripts/testteil.ts ${{ matrix.teil }}/${{ matrix.system == 'windows' && 5 || 3 }} --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./scripts/testprotokoll.ts --test-reporter-destination=testprotokoll.md
       - run: pnpm daten
       # So, wie Menschen es eingeben, unter Windows also in der PowerShell.
       - run: pnpm steuern ustva beispiel/atelier-2025.json --zeitraum 2025-Q1
@@ -69,7 +75,7 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: testprotokoll-${{ matrix.system }}-node-${{ matrix.node }}-teil-${{ matrix.teil }}-von-${{ matrix.system == 'macos' && 2 || 3 }}
+          name: testprotokoll-${{ matrix.system }}-node-${{ matrix.node }}-teil-${{ matrix.teil }}-von-${{ matrix.system == 'windows' && 5 || 3 }}
           path: testprotokoll.md
           if-no-files-found: error
           retention-days: 14

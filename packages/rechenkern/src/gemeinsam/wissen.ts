@@ -49,6 +49,7 @@ import auszahlungsvergleich2027 from "../../wissen/2027/auszahlungsvergleich.jso
 import aktienvergleich2027 from "../../wissen/2027/aktienvergleich.json" with { type: "json" };
 import ferienwohnungsvergleich2027 from "../../wissen/2027/ferienwohnungsvergleich.json" with { type: "json" };
 import immobilienvergleich2027 from "../../wissen/2027/immobilienvergleich.json" with { type: "json" };
+import hausuebertragung2027 from "../../wissen/2027/hausuebertragung.json" with { type: "json" };
 import projektvergleich2027 from "../../wissen/2027/projektvergleich.json" with { type: "json" };
 import altersvorsorgedepot2027 from "../../wissen/2027/altersvorsorgedepot.json" with { type: "json" };
 import wege2027 from "../../wissen/2027/wege.json" with { type: "json" };
@@ -57,6 +58,7 @@ import ausschuettung2027 from "../../wissen/2027/ausschuettung.json" with { type
 import fahrzeug2027 from "../../wissen/2027/fahrzeug.json" with { type: "json" };
 import darlehen2027 from "../../wissen/2027/darlehen.json" with { type: "json" };
 import darlehenskrise2027 from "../../wissen/2027/darlehenskrise.json" with { type: "json" };
+import wandeldarlehen2027 from "../../wissen/2027/wandeldarlehen.json" with { type: "json" };
 import buecher2027 from "../../wissen/2027/buecher.json" with { type: "json" };
 import datev2027 from "../../wissen/2027/datev.json" with { type: "json" };
 import ebilanz2027 from "../../wissen/2027/ebilanz.json" with { type: "json" };
@@ -247,7 +249,7 @@ export const wissensdateien: readonly Wissensdatei[] = [
   { ...immobilienkauf2027, jahr: 2026 }, immobilienkauf2027,
   vorauszahlungen2026, vorauszahlungen2027,
   krypto2025, krypto2026,
-  aktienvergleich2027, auszahlungsvergleich2027, immobilienvergleich2027, ferienwohnungsvergleich2027, projektvergleich2027, altersvorsorgedepot2027, finanzierungsvergleich2027,
+  aktienvergleich2027, auszahlungsvergleich2027, immobilienvergleich2027, ferienwohnungsvergleich2027, projektvergleich2027, hausuebertragung2027, altersvorsorgedepot2027, finanzierungsvergleich2027,
   anlageN2025, anlageN2026, anlageKap2025, anlageKap2026, anlageKapInv2025, anlageKapInv2026, anlageAv2025, anlageAv2026, anlageAv2027,
   rente2025, rente2026,
   ausland2025, ausland2026,
@@ -259,6 +261,7 @@ export const wissensdateien: readonly Wissensdatei[] = [
   // Die Vorschriften gelten 2025 bis 2027 gleich. Die Übergangsregel für Darlehen vor 2021 ist Ende 2023 ausgelaufen (§ 52 Abs. 33b EStG).
   { ...darlehen2027, jahr: 2025 }, { ...darlehen2027, jahr: 2026 }, darlehen2027,
   { ...darlehenskrise2027, jahr: 2025 }, { ...darlehenskrise2027, jahr: 2026 }, darlehenskrise2027,
+  { ...wandeldarlehen2027, jahr: 2025 }, { ...wandeldarlehen2027, jahr: 2026 }, wandeldarlehen2027,
   // Seit dem 29.12.2020 unverändert (§ 5 Abs. 1 Satz 6 ErbStG). Die Tabelle der Verbraucherpreise wächst jedes Jahr.
   { ...schenkungBefreiung2027, jahr: 2025 }, { ...schenkungBefreiung2027, jahr: 2026 }, schenkungBefreiung2027,
   // Anlage 9a zum BewG und der Erlass vom 10.10.2010 sind seitdem gleich.
@@ -360,7 +363,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   umsatzsteuer: "Umsatzsteuer-Voranmeldung", euer: "EÜR", sondervorauszahlung: "Sondervorauszahlung",
   anteilstausch: "Anteilstausch",
   schenkung: "Schenkung- und Erbschaftsteuer", "schenkung-immobilie": "Immobilie in der Schenkung- und Erbschaftsteuer", vervielfaeltiger: "Nießbrauch und Wohnrecht",
-  darlehen: "Darlehen", darlehenskrise: "Verzicht, Rangrücktritt und Ausfall bei Darlehen", fahrzeug: "Auto im Betrieb",
+  darlehen: "Darlehen", darlehenskrise: "Verzicht, Rangrücktritt und Ausfall bei Darlehen", wandeldarlehen: "Wandeldarlehen und SAFE", fahrzeug: "Auto im Betrieb",
   "schenkung-befreiung": "Befreiungen in der Schenkung- und Erbschaftsteuer",
   aufgabe: "Betrieb aufgeben", einbringung: "Wechsel in eine GmbH",
   "schenkung-versorgung": "Renten für Hinterbliebene in der Erbschaftsteuer",
@@ -385,7 +388,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   vermietung: "Anlage V", immobilienkauf: "Immobilienkauf",
   ausland: "Einkünfte aus dem Ausland",
   verspaetung: "Verspätete Steuererklärung", verluste: "Verluste", vorjahressteuer: "Steuersätze für den Verlustrücktrag",
-  krypto: "Krypto", aktienvergleich: "Aktienvergleich", finanzierungsvergleich: "Vergleich für Geld von den Eltern", auszahlungsvergleich: "Auszahlungsvergleich", immobilienvergleich: "Immobilienvergleich", ferienwohnungsvergleich: "Vergleich für die Ferienwohnung", projektvergleich: "Projektvergleich", altersvorsorgedepot: "Altersvorsorgedepot",
+  krypto: "Krypto", aktienvergleich: "Aktienvergleich", finanzierungsvergleich: "Vergleich für Geld von den Eltern", auszahlungsvergleich: "Auszahlungsvergleich", immobilienvergleich: "Immobilienvergleich", ferienwohnungsvergleich: "Vergleich für die Ferienwohnung", projektvergleich: "Projektvergleich", hausuebertragung: "Haus der Eltern", altersvorsorgedepot: "Altersvorsorgedepot",
   umsatzsteuerjahr: "Umsatzsteuer-Jahreserklärung", einkommensteuer: "Einkommensteuer", bescheid: "Steuerbescheid",
   gewerbesteuererklaerung: "Gewerbesteuererklärung", feststellung: "Feststellungserklärung",
   "anlage-n": "Anlage N", "anlage-kap": "Anlage KAP", "anlage-kap-inv": "Anlage KAP-INV", "anlage-av": "Anlage AV", rente: "Anlage R",

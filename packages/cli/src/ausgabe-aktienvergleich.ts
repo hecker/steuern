@@ -1,5 +1,5 @@
 import { type Aktienvergleich, type Anlageart, type Cent, type Holdingjahr, alsText } from "@steuern/rechenkern";
-import { SCHLUSS, liste, nichtUnterstuetzt, tabelle } from "./ausgabe.ts";
+import { SCHLUSS, kippgrenzenText, liste, nichtUnterstuetzt, tabelle } from "./ausgabe.ts";
 
 const TITEL: Record<Anlageart, string> = {
   aktien: "Aktien", "auslaendische-aktien": "Ausländische Aktien", aktienfonds: "Aktienfonds", mischfonds: "Mischfonds", bitcoin: "Bitcoin",
@@ -37,6 +37,7 @@ export function aktienvergleichText(a: Aktienvergleich): string {
     abstand === 0 ? "Mit diesen Annahmen kommt privat gleich viel heraus." : `Mit diesen Annahmen bringt ${abstand > 0 ? "die Holding" : "der private Weg"} ${alsText(Math.abs(abstand))} mehr, wenn am Ende alles privat ankommt.`,
     ...(e ? [`Bleibt das Geld in der Holding, liegen dort am Ende ${alsText(h.bleibtInHoldingCent)}. Zuerst ausgeschüttet und wieder eingelegt wären es ${alsText(e.bleibtInHoldingCent)}.`] : []),
     ...(a.geplant ? ["", `Nur falls der Entwurf zu Kryptowerten Gesetz wird: privat ${alsText(a.geplant.steuernCent)} Steuer, am Ende ${alsText(a.geplant.nachVerkaufCent)} auf dem Konto. Das ist geplant und gilt noch nicht.`] : []),
+    ...kippgrenzenText("Gemessen am Geld, das am Ende privat auf dem Konto ist.", a.kippgrenzen),
     "", "Verlauf, das letzte Jahr mit Verkauf:",
     ...tabelle(["Jahr", "KSt-Satz", "Privat: Steuer", "Wert am Ende", "Holding: Steuern", "Kosten", "Nachgelegt", "Wert am Ende", ...spalte("Zurück eingelegt: Steuern"), ...spalte("Wert am Ende")], a.verlauf.map((v) => [
       String(v.jahr), `${v.koerperschaftsteuersatz} %`, alsText(v.privat.steuerCent), alsText(v.privat.wertEndeCent),

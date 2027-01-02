@@ -144,7 +144,7 @@ function berechneGewSt(a: Abschlussangaben, j: Journal, vorauszahlungen: Cent, g
 }
 
 /** Zugang zum Einlagekonto am Jahresende (§ 27 Abs. 1 KStG). Der werthaltige Teil ist eine verdeckte Einlage (H 8.9 KStH). */
-export const verzichtseinlage = (a: Abschlussangaben): Cent => summe(a.darlehen.map((d) => d.verzicht?.werthaltig ?? 0));
+export const verzichtseinlage = (a: Abschlussangaben): Cent => summe(a.darlehen.map((d) => (d.verzicht?.werthaltig ?? 0) + (d.zinsverzicht?.werthaltig ?? 0)));
 
 function anhangspunkte(a: Abschlussangaben, j: Journal): string[] {
   const gesellschafter = j.saldo("2300");
@@ -154,6 +154,7 @@ function anhangspunkte(a: Abschlussangaben, j: Journal): string[] {
     "Bei Forderungen der Betrag mit mehr als einem Jahr Restlaufzeit, bei Schulden der Betrag bis zu einem Jahr und der darüber (§ 268 Abs. 4 und 5 HGB)",
     ...(gesellschafter === 0 ? [] : [`Verbindlichkeiten gegenüber Gesellschaftern: ${alsText(gesellschafter)}`]),
     ...a.darlehen.flatMap((d) => (d.verzicht ? [`Verzicht auf „${d.name}“ über ${alsText(d.verzicht.betrag)}: ${alsText(d.verzicht.betrag - d.verzicht.werthaltig)} Ertrag, ${alsText(d.verzicht.werthaltig)} in die Kapitalrücklage${d.verzicht.besserungsschein ? ". Nach dem Besserungsschein kann die Schuld wieder aufleben" : ""}`] : [])),
+    ...a.darlehen.flatMap((d) => (d.zinsverzicht ? [`Verzicht auf Zinsen für „${d.name}“ über ${alsText(d.zinsverzicht.betrag)}: ${alsText(d.zinsverzicht.betrag - d.zinsverzicht.werthaltig)} Ertrag, ${alsText(d.zinsverzicht.werthaltig)} in die Kapitalrücklage`] : [])),
     `Durchschnittliche Zahl der Arbeitnehmer: ${a.arbeitnehmer}`,
     "Schulden mit mehr als fünf Jahren Restlaufzeit und gesicherte Schulden, mit Art der Sicherheit",
     "Kredite und Vorschüsse an die Geschäftsführung, Bürgschaften und andere Haftungen, falls vorhanden",
@@ -171,7 +172,7 @@ function sammleHinweise(a: Abschlussangaben, j: Journal, e: { kst: Koerperschaft
     `Umsatzsteuer am 31.12.: ${umsatzsteuer < 0 ? `${alsText(-umsatzsteuer)} Guthaben` : `${alsText(umsatzsteuer)} Schuld`}. Vergleiche das mit den letzten Voranmeldungen und der Jahreserklärung. Bei Ist-Besteuerung steckt darin auch die Steuer auf offene Rechnungen. Cent-Unterschiede kommen vom Runden in der Voranmeldung, größere bitte klären.`,
     ...(mitLizenzen > (a.gruendung ? gekuerzterFreibetrag(a.gruendung) : gewstWissen.wert("finanzierungFreibetrag")) ? [`Stecken in den Fremdleistungen von ${alsText(fremdleistungen)} Lizenzen oder andere Rechte auf Zeit? Davon zählt ein Viertel zu den Zinsen und Mieten. Liegt die Summe über dem Freibetrag, ist die Gewerbesteuer höher als hier gerechnet (§ 8 Nr. 1 Buchst. f GewStG). Das wird nicht unterstützt. Ohne Lizenzen ist nichts zu tun.`] : []),
     ...(a.ausschuettungen.length > 0 ? [`Ausgeschüttet wurden ${alsText(summe(a.ausschuettungen.map((x) => x.betrag)))}. Das mindert den Gewinnvortrag, nicht das Ergebnis und nicht die Steuer der Gesellschaft.${einlagen > 0 ? ` ${alsText(einlagen)} davon mindern das steuerliche Einlagekonto. Vergleiche das mit den Steuerbescheinigungen.` : ""}`] : []),
-    ...(a.darlehen.some((d) => d.verzicht) ? [`Verzicht auf ein Darlehen: Der Teil, der nichts mehr wert war, ist Gewinn (Konto 4130) und steuerpflichtig, soweit keine alten Verluste dagegenstehen.${verzichtseinlage(a) > 0 ? ` Der werthaltige Teil von ${alsText(verzichtseinlage(a))} ist eine Einlage und erhöht das steuerliche Einlagekonto.` : ""} Heb den Nachweis für den Wert auf. Ob nach dem Verzicht noch eine Insolvenz droht, prüft das Programm nicht.`] : []),
+    ...(a.darlehen.some((d) => d.verzicht || d.zinsverzicht) ? [`Verzicht auf ein Darlehen oder Zinsen: Der Teil, der nichts mehr wert war, ist Gewinn (Konto 4130) und steuerpflichtig, soweit keine alten Verluste dagegenstehen.${verzichtseinlage(a) > 0 ? ` Der werthaltige Teil von ${alsText(verzichtseinlage(a))} ist eine Einlage und erhöht das steuerliche Einlagekonto.` : ""} Heb den Nachweis für den Wert auf. Ob nach dem Verzicht noch eine Insolvenz droht, prüft das Programm nicht.`] : []),
     ...(a.vorraete !== 0 ? ["Der Warenbestand zählt mit dem Einkaufspreis. Ist der Marktwert am 31.12. niedriger, gilt der niedrigere Wert (§ 253 Abs. 4 HGB). Trag ihn dann selbst ein."] : []),
     ...(a.rueckstellungen.every((r) => r.jahresende === 0) ? ["Es gibt keine Rückstellungen. Üblich sind Kosten für Jahresabschluss und Steuererklärungen, nicht genommener Urlaub und fehlende Rechnungen. Solche Rückstellungen sind Pflicht, kein Wahlrecht (§ 249 Abs. 1 HGB)."] : []),
     ...(a.darlehen.some((d) => d.art !== "kaution" && d.jahresende !== 0) && ZINSEN_FUER_DARLEHEN.every((k) => j.saldo(k) === 0) ? ["Es gibt Darlehen, aber keine Zinsen. Sind Zinsen für dieses Jahr noch offen, gehören sie als Ausgabe mit „zahlungsdatum“: null in die Buchungsdatei."] : []),

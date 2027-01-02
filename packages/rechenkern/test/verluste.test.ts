@@ -219,3 +219,18 @@ test("Was nicht passt, bricht ab", () => {
     }
   }
 });
+
+test("Über 1 Million € zählt der Vortrag bis 2027 zu 70 %, ab 2028 zu 60 %, bei der Gewerbesteuer immer zu 60 %", () => {
+  // 3.000.000 Gewinn: 1.000.000 + 70 % von 2.000.000 = 2.400.000, mit 60 % 2.200.000
+  const abzug = (steuer: "einkommensteuer" | "koerperschaftsteuer" | "gewerbesteuer", jahr: number) => verlustabzug(steuer, 300_000_000, 500_000_000, jahr, false, 2027);
+  for (const steuer of ["einkommensteuer", "koerperschaftsteuer"] as const) {
+    assert.deepEqual(abzug(steuer, 2027), { abzug: 240_000_000, rest: 260_000_000 });
+    for (const jahr of [2028, 2040]) assert.deepEqual(abzug(steuer, jahr), { abzug: 220_000_000, rest: 280_000_000 });
+  }
+  for (const jahr of [2027, 2028]) assert.deepEqual(abzug("gewerbesteuer", jahr), { abzug: 220_000_000, rest: 280_000_000 });
+  // Genau 1 Million € und ein kleinerer Vortrag bleiben ganz abziehbar
+  assert.equal(hoechsterAbzug("koerperschaftsteuer", 100_000_000, 2028, false, 2027), 100_000_000);
+  assert.deepEqual(verlustabzug("koerperschaftsteuer", 300_000_000, 150_000_000, 2028, false, 2027), { abzug: 150_000_000, rest: 0 });
+  // Ehepaar: 2.000.000 + 60 % von 1.000.000
+  assert.equal(hoechsterAbzug("einkommensteuer", 300_000_000, 2028, true, 2027), 260_000_000);
+});

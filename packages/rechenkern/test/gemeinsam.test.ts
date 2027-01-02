@@ -57,6 +57,24 @@ test("Kalender", () => {
   for (const falsch of ["2026-02-29", "2026-13-01", "2026-1-1", "01.02.2026"]) assert.ok(!istTag(falsch), falsch);
 });
 
+test("Datum aus Zahlen: jeder Tag, auch über Monat und Jahr hinaus, wie im Kalender von JavaScript", () => {
+  for (const jahr of [999, 1000, 1900, 2024, 2025, 2026, 2027, 2100, 9998]) for (let monat = -13; monat <= 26; monat++) for (let t = -1; t <= 33; t++) {
+    const datum = new Date(0);
+    datum.setUTCFullYear(jahr, monat - 1, t);
+    assert.equal(tag(jahr, monat, t), datum.toISOString().slice(0, 10), `${jahr} ${monat} ${t}`);
+  }
+});
+
+test("Feiertage: Wer die Liste ändert, verschiebt keine Frist", () => {
+  assert.equal(keinWerktag("2026-05-01"), "Tag der Arbeit");
+  const liste = bundesweiteFeiertage(2026) as Map<string, string>;
+  liste.delete("2026-05-01");
+  liste.set("2026-05-04", "Erfunden");
+  assert.equal(keinWerktag("2026-05-01"), "Tag der Arbeit");
+  assert.equal(keinWerktag("2026-05-04"), null);
+  assert.equal(bundesweiteFeiertage(2026).size, 9);
+});
+
 test("Landesfeiertage treffen 2025 bis 2027 keine Abgabefrist", () => {
   const fristen = new Set<string>();
   for (const jahr of unterstuetzteJahre("umsatzsteuer")) {

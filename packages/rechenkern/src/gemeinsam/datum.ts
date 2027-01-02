@@ -4,6 +4,10 @@ export type Tag = string;
 const TAG_MS = 86_400_000;
 
 export function tag(jahr: number, monat: number, tagImMonat: number): Tag {
+  // Den gibt es in jedem Monat. Ohne Umweg über Date, denn hier entsteht fast jedes Datum.
+  if (jahr >= 1000 && jahr <= 9999 && monat >= 1 && monat <= 12 && tagImMonat >= 1 && tagImMonat <= 28 && Number.isInteger(jahr) && Number.isInteger(monat) && Number.isInteger(tagImMonat)) {
+    return `${jahr}-${monat < 10 ? "0" : ""}${monat}-${tagImMonat < 10 ? "0" : ""}${tagImMonat}`;
+  }
   return new Date(Date.UTC(jahr, monat - 1, tagImMonat)).toISOString().slice(0, 10);
 }
 
@@ -94,9 +98,15 @@ export function landesfeiertage(jahr: number): ReadonlyMap<Tag, string> {
   ]);
 }
 
+/** Nur für `keinWerktag`, weil jede Frist danach fragt. Nach außen geht diese Map nie, sonst könnte jemand sie ändern. */
+const feiertageJeJahr = new Map<number, ReadonlyMap<Tag, string>>();
+
 /** Warum an diesem Tag keine Frist endet (§ 108 Abs. 3 AO), sonst null. */
 export function keinWerktag(t: Tag): string | null {
-  const feiertag = bundesweiteFeiertage(jahrVon(t)).get(t);
+  const jahr = jahrVon(t);
+  let feiertage = feiertageJeJahr.get(jahr);
+  if (!feiertage) feiertageJeJahr.set(jahr, feiertage = bundesweiteFeiertage(jahr));
+  const feiertag = feiertage.get(t);
   if (feiertag) return feiertag;
   const wochentag = new Date(ms(t)).getUTCDay();
   if (wochentag === 6) return "Samstag";

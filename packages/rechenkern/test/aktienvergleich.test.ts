@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { AKTIEN_AUSSCHLUESSE, berechneAktienvergleich } from "../src/index.ts";
+import { euro, pruefeKippgrenze, vorn } from "./kippgrenze-zweitrechnung.ts";
 
 type Felder = Record<string, unknown>;
 const ausschluss = Object.fromEntries(Object.keys(AKTIEN_AUSSCHLUESSE).map((k) => [k, false]));
@@ -87,6 +88,38 @@ test("Aktienvergleich: Abbrüche", () => {
   bricht(datei({ kursentwicklung: 5 }), /kursentwicklung/);
   bricht(datei({ anlagebetrag: "10000000,01" }), /höchstens/);
   bricht(datei({ rendite: "5" }), /rendite/);
-  // Sechs Jahre Verlust, dann 5 % von 25,8 Mio. € Gewinn: mehr als 1 Mio. € und ein Verlustvortrag
-  bricht(datei({ jahre: 7, anlagebetrag: "10000000,00", dividende: "0", kursentwicklung: "20" }), /über 1 Million/);
+});
+
+test("Aktienvergleich: Ab diesem Betrag trägt sich die Holding, von Hand und mit einem zweiten Rechenweg", () => {
+  const felder = { herkunft: "holding", dividende: "0", kursentwicklung: "20", freierPauschbetrag: "0,00" };
+  const a = berechneAktienvergleich(datei(felder));
+  // Ohne Dividende und mit 20 % Gewinn: Die Holding versteuert 1 % des Betrags, unter 100.000 € decken das die Kosten von 1.000 €.
+  // Holding: (1,2 B − 1.000) × 0,73625. Zuerst ausgeschüttet: 0,73625 B × (1 + 0,2 × 0,73625) = 0,73625 B × 1,14725.
+  // Gleich bei 0,05275 B = 1.000, B = 18.957 €, auf 1.000 € genau also ab 19.000 €
+  const [jahre, betrag] = a.kippgrenzen;
+  assert.deepEqual(betrag!.abschnitte, [{ ab: 100_000, vorn: "Privat" }, { ab: 1_900_000, vorn: "Holding" }]);
+  assert.deepEqual([betrag!.jetzt, betrag!.bis, betrag!.nichtVerglichen], [10_000_000, 100_000_000, []]);
+  const bester = (x: Felder): string => {
+    const v = berechneAktienvergleich(datei({ ...felder, ...x }));
+    return vorn({ Privat: v.privat.nachVerkaufCent, Holding: v.holding.privatAusgeschuettetCent, "Zurück eingelegt": v.einlage!.privatAusgeschuettetCent });
+  };
+  // Bei 1.000 € wären die Kosten höher als das ganze Vermögen der Holding, dort liegt sie hinten.
+  assert.throws(() => bester({ anlagebetrag: "1000,00" }), /höher als ihr ganzes Vermögen/);
+  pruefeKippgrenze(betrag!, 100_000, 40, (x) => (x === 100_000 ? "Privat" : bester({ anlagebetrag: euro(x) })));
+  pruefeKippgrenze(jahre!, 1, 39, (x) => bester({ jahre: x }));
+});
+
+test("Aktienvergleich: Fehlt der Steuersatz für einen Verlust, zählt nur, was ohne ihn feststeht", () => {
+  const ohne = { dividende: "0", kursentwicklung: "1", jahre: 1, anlagebetrag: "200000,00" };
+  // 1.000 € Kosten, 1 % Gewinn: Unter 100.000 € kommt weniger zurück als eingezahlt. Privat bleibt dort mit und ohne Ersparnis mehr.
+  const a = berechneAktienvergleich(datei(ohne));
+  assert.deepEqual(a.kippgrenzen[1]!.nichtVerglichen, []);
+  assert.equal(a.kippgrenzen[1]!.abschnitte[0]!.vorn, "Privat");
+});
+
+test("Aktienvergleich: Gewinn über 1 Million € mit alten Verlusten", () => {
+  const h = berechneAktienvergleich(datei({ jahre: 7, anlagebetrag: "10000000,00", dividende: "0", kursentwicklung: "20" })).verlauf[6]!.holding;
+  // 10.000.000 × 1,2^7 = 35.831.808. 5 % von 25.831.808 = 1.291.590,40 − 1.000 = 1.290.590,40
+  // Sechs Jahre mit 1.000 Verlust gehen ganz ab: 1.284.590,40, abgerundet 1.284.590 × 10 % im Jahr 2033 = 128.459
+  assert.deepEqual([h.einkommenCent, h.koerperschaftsteuerCent], [129_059_040, 12_845_900]);
 });

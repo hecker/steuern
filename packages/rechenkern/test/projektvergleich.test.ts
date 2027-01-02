@@ -504,3 +504,29 @@ test("Projektvergleich: Mit Krankenkasse kann ein anderer Weg vorn liegen, auch 
   assert.equal(weg(mit, "einzelunternehmen").summe.krankenkasseCent, 5 * 913_080);
   assert.ok(mit.kippgrenzen[0]!.abschnitte[1]!.ab < ohne.kippgrenzen[0]!.abschnitte[1]!.ab);
 });
+
+test("Projektvergleich: Auch bei einer neuen Firma ist Nachzahlen eine Annahme, die den ersten Platz drehen kann", () => {
+  // 57.000 Verlust und 3 × 1.000 Kosten: 60.000, das Stammkapital deckt 25.000. Ohne Nachzahlen −25.000, das liegt vor „Selbstständig“.
+  const mit = (t: Teile): Projektvergleich => rechne(["-57000,00", "0,00", "0,00"], { eigeneFirma: null, tochter: null, holding: null, vorhandeneGmbh: null, ...t });
+  const eigene = mit({ eigeneFirma: { laufendeKosten: "1000,00" } });
+  assert.deepEqual([weg(eigene, "eigene-firma").bleibtCent, weg(eigene, "eigene-firma").ungedecktCent, eigene.raenge[0]!.vorn], [-6_000_000, 3_500_000, "einzelunternehmen"]);
+  assert.match(eigene.ergebnis.join(" "), /Achtung: Bei „Eigene GmbH“ ist gerechnet, dass du nachzahlst, was der Firma am Ende für ihre Schulden fehlt\..*Mehr dazu steht bei den Hinweisen/);
+  assert.match(eigene.hinweise.join(" "), /Eigene GmbH: .*Am Ende fehlen ihr 35\.000,00 € für Schulden, so viel ist der Verlust höher als das Stammkapital\. Gerechnet ist, dass du nachzahlst\..*§ 26 GmbHG.*Zahlt niemand nach, ist dein Verlust kleiner/);
+  // Sind beide Beträge gleich, steht der Verlust nur einmal da
+  assert.doesNotMatch(eigene.hinweise.join(" "), /Der Verlust am Anfang ist/);
+  // Unter einer neuen Holding mit 1.000 € Kosten im Jahr deckt deren Stammkapital die 3.000
+  const tochter = mit({ tochter: { laufendeKosten: "1000,00" }, holding: { mehrkosten: "1000,00" } });
+  assert.equal(weg(tochter, "tochter").ungedecktCent, 3_500_000);
+  assert.match(tochter.hinweise.join(" "), /Am Ende fehlen Firma und Holding 35\.000,00 € für Schulden, so viel ist der Verlust höher als das Stammkapital\. Gerechnet ist, dass du oder deine Holding nachzahlt/);
+  // 25.000 Verlust deckt das Kapital genau, ein Euro mehr nicht
+  const verlust = (x: string): Projektvergleich => rechne([x], { tochter: null, holding: null, vorhandeneGmbh: null });
+  assert.doesNotMatch([...verlust("-25000,00").ergebnis, ...verlust("-25000,00").hinweise].join(" "), /nachzahl/);
+  assert.equal(weg(verlust("-25001,00"), "eigene-firma").ungedecktCent, 100);
+});
+
+test("Projektvergleich: Bei Gleichstand heißt es „genauso viel wie bei“", () => {
+  // Ohne Kosten lassen die eigene GmbH und die Firma unter der Holding gleich viel übrig, solange das Geld in der Firma bleibt.
+  const text = JSON.stringify(rechne(["300000,00"], { vorhandeneGmbh: null }));
+  assert.match(text, /genauso viel wie bei /);
+  assert.doesNotMatch(text, /genauso viel als/);
+});

@@ -20,7 +20,7 @@ import { leseVerlustbescheid } from "../verluste/bescheid.ts";
 
 const ARTEN: readonly HoldingArt[] = [
   "dividende", "anteilskauf", "anteilsverkauf", "verkaufskosten", "kosten", "kostenerstattung", "abgrenzung-aufloesung", "abschlusskosten-vorjahr", "offene-rechnung-bezahlt",
-  "darlehen-auszahlung", "darlehen-rueckzahlung", "zinszahlung", "wandlung", "darlehen-verlust", "bankzinsen", "einlage", "ausschuettung", "steuerzahlung",
+  "darlehen-auszahlung", "darlehen-rueckzahlung", "zinszahlung", "wandlung", "darlehen-verlust", "zinsverzicht", "zinspause", "darlehen-verkauf", "bankzinsen", "einlage", "ausschuettung", "steuerzahlung",
 ];
 
 /** Andere als Privatpersonen brechen ab: Mit einer GmbH als Gesellschafter ändern sich Bilanz und Steuerabzug. */
@@ -377,13 +377,31 @@ function leseVorgang(l: HoldingLeser, jahr: number, ust: HoldingUmsatzsteuer, ge
       const anlass = l.auswahl("anlass", ["verzicht", "ausfall"] as const);
       const betrag = l.groesserNull("betrag");
       const werthaltig = l.positiv("werthaltig");
-      const beteiligung = l.text("beteiligung");
       const hoechsterAnteil = l.prozent("hoechsterAnteil", 100);
+      const beteiligung = hoechsterAnteil === 0 && !l.hat("beteiligung") ? null : l.text("beteiligung");
+      if (beteiligung === null && werthaltig > 0) l.melde("Ohne Anteile gibt es keine Einlage. „werthaltig“ ist dann \"0,00\".");
       if (werthaltig > betrag) l.melde("„werthaltig“ ist höher als „betrag“.");
       if (anlass === "ausfall" && werthaltig !== 0) l.melde("Bei einem Ausfall ist nichts mehr werthaltig. „werthaltig“ ist dann \"0,00\".");
       const streng = hoechsterAnteil > ladeWissen("darlehenskrise", jahr).wert("abzugsverbot") * EIN_PROZENT;
       if (!streng) l.nur("nahestehend", false, "Die Holding steht jemandem nahe, der mit mehr als 25 % beteiligt ist oder war (§ 8b Abs. 3 Satz 5 KStG). Das wird nicht unterstützt.");
       return { ...basis, art, darlehen: l.text("darlehen"), betrag, anlass, werthaltig, beteiligung, hoechsterAnteil, gegenbeweis: streng ? l.antwort("gegenbeweis") : null };
+    }
+    case "zinsverzicht": {
+      const v = { darlehen: l.text("darlehen"), beteiligung: l.text("beteiligung"), betrag: l.groesserNull("betrag"), werthaltig: l.positiv("werthaltig"), hoechsterAnteil: l.prozent("hoechsterAnteil", 100) };
+      const nahestehend = l.antwort("nahestehend");
+      if (v.werthaltig > v.betrag) l.melde("„werthaltig“ ist höher als „betrag“.");
+      if (v.werthaltig < v.betrag && (nahestehend || v.hoechsterAnteil > ladeWissen("darlehenskrise", jahr).wert("abzugsverbot") * EIN_PROZENT)) l.melde("Ob der Verlust aus offenen Zinsen bei mehr als 25 % Anteil oder einer nahestehenden Person abziehbar ist (§ 8b Abs. 3 KStG), haben wir nicht belegt. Das wird nicht unterstützt. Bitte an eine Steuerberatung wenden.");
+      return { ...basis, art, ...v };
+    }
+    case "darlehen-verkauf":
+      return { ...basis, art, darlehen: l.text("darlehen"), preis: l.positiv("preis"), kosten: l.positiv("kosten"), hoechsterAnteil: l.prozent("hoechsterAnteil", 100), nahestehend: l.antwort("nahestehend") };
+    case "zinspause": {
+      const von = l.tag("von");
+      const bis = l.hat("bis") && l.roh("bis") !== null ? l.tag("bis") : null;
+      if (von < datum) l.melde("„von“ liegt vor „datum“. Auf schon entstandene Zinsen verzichtet der Vorgang „zinsverzicht“.");
+      if (jahrVon(von) !== jahr) l.melde(`„von“ liegt nicht in ${jahr}. Trag den Vorgang in dem Jahr ein, in dem die Zinsen aufhören.`);
+      if (bis !== null && bis < von) l.melde("„bis“ liegt vor „von“.");
+      return { ...basis, art, darlehen: l.text("darlehen"), von, bis };
     }
     case "darlehen-auszahlung":
     case "darlehen-rueckzahlung":
@@ -395,6 +413,7 @@ function leseVorgang(l: HoldingLeser, jahr: number, ust: HoldingUmsatzsteuer, ge
       return {
         ...basis, art, darlehen: l.text("darlehen"), beteiligung: l.text("beteiligung"), anteil,
         zinsen: l.auswahl("zinsen", ["gewandelt", "bar"]), mitAbschlag: l.antwort("mitAbschlag"),
+        wertDerForderung: l.hat("wertDerForderung") && l.roh("wertDerForderung") !== null ? l.groesserNull("wertDerForderung") : null,
       };
     }
     case "bankzinsen": {
@@ -500,14 +519,21 @@ function pruefe(h: Holding, eroeffnung: boolean, fehler: string[]): void {
   const beteiligungen = new Set(h.beteiligungen.map((x) => x.name));
   const darlehen = new Map(h.darlehen.map((x) => [x.name, x]));
   for (const v of [...h.vorgaenge, ...h.jahresende.wertminderungen]) {
-    if ("beteiligung" in v && !beteiligungen.has(v.beteiligung)) fehler.push(`Die Beteiligung „${v.beteiligung}“ fehlt in der Liste „beteiligungen“.`);
+    if ("beteiligung" in v && v.beteiligung !== null && !beteiligungen.has(v.beteiligung)) fehler.push(`Die Beteiligung „${v.beteiligung}“ fehlt in der Liste „beteiligungen“.`);
     if ("darlehen" in v && !darlehen.has(v.darlehen)) fehler.push(`Das Darlehen „${v.darlehen}“ fehlt in der Liste „darlehen“.`);
   }
   for (const v of h.vorgaenge) {
-    if (v.art !== "darlehen-verlust") continue;
+    if ((v.art !== "darlehen-verlust" && v.art !== "zinsverzicht") || v.beteiligung === null) continue;
     const b = h.beteiligungen.find((x) => x.name === v.beteiligung);
     const anteil = Math.max(b?.anteilJahresbeginn ?? 0, b ? anteilJahresende(h, b.name, b.anteilJahresbeginn) : 0);
     if (v.hoechsterAnteil < anteil) fehler.push(`${v.text}: „hoechsterAnteil“ ist kleiner als der Anteil an „${v.beteiligung}“ laut dieser Datei. Gemeint ist der höchste Anteil, den die Holding je hatte.`);
+  }
+  for (const v of h.vorgaenge) {
+    const d = v.art === "darlehen-verlust" ? darlehen.get(v.darlehen) : undefined;
+    if (v.art !== "darlehen-verlust" || !d) continue;
+    if (v.beteiligung === null && d.art === "darlehen") fehler.push(`${v.text}: „beteiligung“ fehlt.`);
+    if (d.art === "wandeldarlehen" && v.anlass === "verzicht") fehler.push(`${v.text}: Der Verzicht auf ein Wandeldarlehen wird nicht unterstützt.`);
+    if (d.art === "safe" && (v.anlass === "verzicht" || v.gegenbeweis !== false)) fehler.push(`${v.text}: Bei einem SAFE geht nur ein Ausfall bei mehr als 25 % Anteil ohne Nachweis nach § 8b Abs. 3 Satz 7 KStG. Nur dann ist sicher, dass der Verlust nicht abziehbar ist. Sonst ist es offen.`);
   }
   const frueher = h.ebilanz?.fruehereAbschreibungen ?? [];
   for (const n of doppelte(frueher.map((x) => x.beteiligung))) fehler.push(`ebilanz: Für „${n}“ gibt es mehrere frühere Abschreibungen. Bitte zusammenzählen.`);
@@ -556,7 +582,7 @@ function pruefe(h: Holding, eroeffnung: boolean, fehler: string[]): void {
   }
 
   if (h.annahmen.wandlung === null && h.vorgaenge.some((v) => v.art === "wandlung")) {
-    fehler.push("annahmen: Ein Wandeldarlehen wurde gewandelt. Ob dabei ein Gewinn entsteht, ist nicht abschließend geklärt. Bitte bewusst wählen: \"wandlung\": \"ohne-gewinn\".");
+    fehler.push("annahmen: Ein Wandeldarlehen wurde gewandelt. Ob dabei ein Gewinn entsteht, ist amtlich nicht geklärt. Das Programm kann nur ohne Gewinn rechnen. Bitte bewusst wählen: \"wandlung\": \"ohne-gewinn\".");
   }
   if (h.annahmen.safe === null && h.darlehen.some((d) => d.art === "safe")) {
     fehler.push("annahmen: Wie ein SAFE beim Investor behandelt wird, ist nicht geklärt. Bitte bewusst wählen: \"safe\": \"wie-forderung\" oder \"wie-anteil\".");

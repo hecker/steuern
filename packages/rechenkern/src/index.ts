@@ -87,10 +87,12 @@ export * from "./ferienwohnungsvergleich/format.ts";
 export { type Fewovergleichsweg, type Ferienwohnungsvergleich, type Kippgrenze, berechneFerienwohnungsvergleich } from "./ferienwohnungsvergleich/ferienwohnungsvergleich.ts";
 export type { Abschnitt } from "./ferienwohnungsvergleich/kippgrenze.ts";
 export { ABZUEGE, type Abzug, type Wegzahlen } from "./ferienwohnungsvergleich/wege.ts";
+export * from "./hausuebertragung/format.ts";
+export { HAUSWEGE, type Hausantwort, type Hausgeschenk, type Hausjahr, type Hausuebertragungsvergleich, type Hausweg, type Hauswegart, type Rueckkauf, berechneHausuebertragung } from "./hausuebertragung/hausuebertragung.ts";
 export * from "./projektvergleich/format.ts";
 export { type AlterVerlust, type Projektkippgrenze, type Projektmass, type Projektrang, type Projektvergleich, type Projektweg, berechneProjektvergleich } from "./projektvergleich/projektvergleich.ts";
 export { PROJEKTWEGE, type Projektjahr, type Projektwegname, type Projektzahlen } from "./projektvergleich/wege.ts";
-export { type Kippabschnitt, type Kippbereich, kippabschnitte } from "./gemeinsam/kippgrenze.ts";
+export { type Kippabschnitt, type Kippbereich, type Kippsuche, kippabschnitte } from "./gemeinsam/kippgrenze.ts";
 export * from "./immobilienvergleich/format.ts";
 export {
   type Eigennutzung, type Firmenjahr, type Immobilienfirmenweg, type Immobilienvergleich, KUERZUNGEN, type Kuerzung, type Immobilienprivatweg, type Teileinkuenfte, type Uebertragung, berechneImmobilienvergleich,
@@ -191,6 +193,8 @@ export { type Privatweg } from "./ausschuettung/privat.ts";
 export { type Ausschuettungsergebnis, type Gesellschaftersteuer, type KapitalertragsteuerAnmeldung, berechneAusschuettung, kapitalertragsteuern } from "./ausschuettung/ausschuettung.ts";
 export { FINANZIERUNG_AUSSCHLUESSE, FINANZIERUNG_FORMAT, FINANZIERUNG_NICHT_UNTERSTUETZT, type Finanzierungsausschluss } from "./finanzierungsvergleich/format.ts";
 export { type Elternzinsen, type Finanzierungsvergleich, type Finanzierungsweg, type Geschenk, type Holdingwirkung, berechneFinanzierungsvergleich } from "./finanzierungsvergleich/finanzierungsvergleich.ts";
+export * from "./wandeldarlehen/format.ts";
+export { type Wandelergebnis, type Wandelposten, type Wandelsicht, type Wandelteil, berechneWandeldarlehen } from "./wandeldarlehen/wandeldarlehen.ts";
 export * from "./darlehenskrise/format.ts";
 export { type Besserungsfolge, type Firmenfolge, type Geberfolge, type Krisenergebnis, type Krisenposten, berechneDarlehenskrise } from "./darlehenskrise/darlehenskrise.ts";
 export { DARLEHENSFAELLE, DARLEHENSFORMAT, DARLEHENSVERTRAG_AUSSCHLUESSE, DARLEHEN_NICHT_UNTERSTUETZT, type DarlehenAusschluss, type Darlehensdatei, type Darlehensfall } from "./darlehen/format.ts";

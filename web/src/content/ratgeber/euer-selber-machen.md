@@ -5,7 +5,7 @@ beschreibung: "Die Einnahmenüberschussrechnung selbst machen: wer sie nutzen da
 kurz: "Als Freiberufler oder mit einem kleinen Gewerbe kannst du die Einnahmenüberschussrechnung (EÜR) selbst machen. Du stellst zusammen, welche Einnahmen und Ausgaben im Jahr wirklich geflossen sind, und trägst sie in die Anlage EÜR ein. Die schickst du über ELSTER mit deiner Steuererklärung ab. UG und GmbH dürfen keine EÜR machen, sie brauchen eine Bilanz."
 reihe: 3
 veroeffentlicht: "2026-12-31"
-geaendert: "2027-01-01"
+geaendert: "2027-01-02"
 geprueft: "2026-12-31"
 lage: [selbststaendig]
 stichworte: [euer, elster]

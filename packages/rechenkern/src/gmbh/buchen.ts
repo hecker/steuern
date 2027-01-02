@@ -318,7 +318,7 @@ export class GmbhBuchhalter {
       }
     }
     if (this.journal.bis !== null) return;
-    if (konto === "7000" && this.lage(leistungstag) !== "spaeter" && this.lage(b.zahlungsdatum) === "spaeter") {
+    if (konto === "7000" && this.lage(leistungstag) !== "spaeter" && this.lage(b.zahlungsdatum) === "spaeter" && !this.zinsenErlassen()) {
       this.hinweise.push(`„${b.id}“: Diese Zinsen sind am 31.12. offen und stehen bei den Rechnungen von Lieferanten. In Bilanz und E-Bilanz gehören sie zu den Schulden bei der Bank oder beim Gesellschafter. Das trennt das Programm nicht.`);
     }
     if (!abgrenzung && this.lage(leistungstag) === "spaeter" && this.lage(b.zahlungsdatum) === "jahr" && b.kategorie !== "waren") {
@@ -471,6 +471,16 @@ export class GmbhBuchhalter {
     if (fehlt.length > 0) throw new SteuernFehler(fehlt);
   }
 
+  private zinsenErlassen(): boolean {
+    const erlassen = summe(this.a.darlehen.map((d) => d.zinsverzicht?.betrag ?? 0));
+    return erlassen > 0 && erlassen === this.offeneZinsen(this.ende);
+  }
+
+  /** Bis `bis` entstandene Zinsen ohne Zahlungstag */
+  private offeneZinsen(bis: Tag): Cent {
+    return summe(this.b.buchungen.flatMap((b) => (b.art === "ausgabe" && AUFWANDSKONTO[kostenart(b)] === "7000" && b.zahlungsdatum === null && b.leistungsdatum <= bis ? [kosten(this.b.firma, b, this.jahr)] : [])));
+  }
+
   private darlehen(): void {
     const konto = { bank: "2350", gesellschafter: "2300", kaution: "1300" } as const;
     for (const [i, d] of this.a.darlehen.entries()) {
@@ -490,6 +500,14 @@ export class GmbhBuchhalter {
         this.angabe(`darlehen Nr. ${i + 1}, Verzicht`, d.name, beleg ?? d.beleg);
         this.journal.buche(datum, "2300", "2010", werthaltig, `Verzicht, werthaltiger Teil: ${d.name}`);
         this.journal.buche(datum, "2300", "4130", betrag - werthaltig, `Verzicht, Ertrag: ${d.name}`);
+      }
+      if (d.zinsverzicht) {
+        const { datum, betrag, werthaltig, beleg } = d.zinsverzicht;
+        const offen = this.offeneZinsen(datum);
+        if (betrag > offen) throw new SteuernFehler(`darlehen: Verzicht auf ${alsText(betrag)} Zinsen bei „${d.name}“, in der Buchungsdatei sind am ${tagAlsText(datum)} aber nur ${alsText(offen)} Zinsen offen. Trag die entstandenen Zinsen dort als Ausgabe in der Kategorie für Schuldzinsen mit „zahlungsdatum“: null ein, bis zum Tag des Verzichts.`);
+        this.angabe(`darlehen Nr. ${i + 1}, Zinsverzicht`, d.name, beleg ?? d.beleg);
+        this.journal.buche(datum, "2200", "2010", werthaltig, `Verzicht auf Zinsen, werthaltiger Teil: ${d.name}`);
+        this.journal.buche(datum, "2200", "4130", betrag - werthaltig, `Verzicht auf Zinsen, Ertrag: ${d.name}`);
       }
     }
   }

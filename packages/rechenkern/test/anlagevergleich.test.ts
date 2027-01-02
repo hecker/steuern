@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
-import { AKTIEN_AUSSCHLUESSE, ANLAGE_AUSSCHLUESSE, type Anlageart, SteuernFehler, berechneAktienvergleich } from "../src/index.ts";
+import { AKTIEN_AUSSCHLUESSE, ANLAGE_AUSSCHLUESSE, type Anlageart, berechneAktienvergleich } from "../src/index.ts";
 import { bricht } from "./hilfe.ts";
 
 type Felder = Record<string, unknown>;
@@ -152,7 +152,6 @@ test("Gewürfelt: kein Absturz, auf allen Wegen gleich viel eigenes Geld, Anrech
   let z = 147;
   const w = (bis: number): number => (z = (z * 48_271) % 2_147_483_647) % bis;
   const komma = (hundertstel: number): string => `${Math.trunc(hundertstel / 100)},${String(hundertstel % 100).padStart(2, "0")}`;
-  let gerechnet = 0;
   for (let i = 0; i < 1_000; i++) {
     const art = (["auslaendische-aktien", "aktienfonds", "mischfonds", "bitcoin"] as const)[i % 4]!;
     const fonds = art === "aktienfonds" || art === "mischfonds";
@@ -164,15 +163,7 @@ test("Gewürfelt: kein Absturz, auf allen Wegen gleich viel eigenes Geld, Anrech
       ...(art === "bitcoin" ? {} : { dividende: komma(w(700)) }),
     }, { laufendeKosten: komma(20_000 + w(200_000)), ...(fonds ? { davonFuerFonds: komma(w(20_000)) } : {}) },
     art === "auslaendische-aktien" ? { quellensteuer: komma(anrechenbar + w(1_500)), anrechenbar: komma(anrechenbar) } : fonds ? { basiszins: komma(w(600)) } : {}];
-    let a: ReturnType<typeof rechne>;
-    try {
-      a = rechne(...eingaben);
-    } catch (fehler) {
-      // Gewollter Abbruch: Gewinn über 1 Million € mit Verlusten aus Vorjahren
-      if (fehler instanceof SteuernFehler && /begrenzte Verlustabzug/.test(fehler.message)) continue;
-      throw fehler;
-    }
-    gerechnet++;
+    const a = rechne(...eingaben);
     const nachgelegt = a.verlauf.reduce((s, v) => s + v.privat.nachgelegtCent, 0);
     for (const v of a.verlauf) {
       for (const weg of [v.privat, v.holding, ...(v.einlage ? [v.einlage] : [])]) {
@@ -185,7 +176,6 @@ test("Gewürfelt: kein Absturz, auf allen Wegen gleich viel eigenes Geld, Anrech
     assert.equal(a.einlage !== undefined, ausHolding);
     assert.equal(a.geplant !== undefined, art === "bitcoin");
   }
-  assert.ok(gerechnet > 900, `nur ${gerechnet} Fälle gerechnet`);
 });
 
 test("Abbrüche je Anlage", () => {
@@ -215,4 +205,12 @@ test("Beispiele: Bitcoin von Hand gerechnet", () => {
   // 13 % = 1.501, Soli 82,55, Gewerbesteuer 11.500 × 3,5 % = 402 × 410 % = 1.648,20
   assert.equal(a.holding.steuernCent, 323_175);
   assert.equal(a.holding.bleibtInHoldingCent, 5_982_175);
+});
+
+test("Bitcoin: Gewinn über 1 Million € mit alten Verlusten, 2028 mit 60 %", () => {
+  const a = rechne("bitcoin", { jahre: 2, anlagebetrag: "5000000,00", kursentwicklung: "20" });
+  const h = a.verlauf[1]!.holding;
+  // 2027: 1.000 € Kosten sind der Verlust. 2028: 7.200.000 − 5.000.000 − 1.000 = 2.199.000, der Abzug von 1.000 liegt unter der Grenze
+  // 2.198.000 × 14 % = 307.720, Soli 16.924,60. Gewerbesteuer 2.198.000 × 3,5 % = 76.930 × 400 % = 307.720
+  assert.deepEqual([h.einkommenCent, h.koerperschaftsteuerCent, h.solidaritaetszuschlagCent, h.gewerbesteuerCent], [219_900_000, 30_772_000, 1_692_460, 30_772_000]);
 });

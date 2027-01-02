@@ -438,3 +438,37 @@ test("Zufall: Plan geht auf, Jahreszinsen ergeben zusammen die Zinsen des Plans"
     assert.equal(e.planjahre.at(-1)!.zinsenOffenEndeCent, 0);
   }
 });
+
+/** Wert am Tag des Verzichts: 5.000 € */
+const verzicht = (datum: string, betrag: string): Datei => ({ datum, betrag, werthaltig: "5000,00", kapitalruecklage: true, besserungsschein: false });
+
+test("Verzicht des Gesellschafters: ganz am 30.06., Zinsen nur für ein halbes Jahr", () => {
+  // 50.000 × 4 % × 6 / 12 = 1.000 €, beim Verzicht noch offen
+  const e = rechne(firma("an-gesellschaft", { zahlungen: [], verzicht: verzicht("2026-06-30", "50000,00") }));
+  assert.deepEqual([e.jahreswerte.zinsenEntstandenCent, e.jahreswerte.kapitalEndeCent, e.jahreswerte.zinsenOffenEndeCent], [100_000, 0, 100_000]);
+  assert.deepEqual(e.abschlussdatei?.darlehen, {
+    name: "Probe", art: "gesellschafter", vorjahr: "0,00", jahresende: "0,00", zinsen: "1000,00", ueber25Prozent: true,
+    bewegungen: [{ datum: "2026-01-01", betrag: "50000,00" }], verzicht: verzicht("2026-06-30", "50000,00"),
+  });
+  assert.match(e.hinweise.join(" "), /1\.000,00 € Zinsen sind noch offen.*zinsverzicht/);
+  assert.equal(e.steuer.zinsenCent, null);
+  assert.match(e.steuer.text, /Wann das nach einem ganzen Verzicht ist, steht nicht fest/);
+});
+
+test("Teilverzicht: danach Zinsen nur noch auf den Rest", () => {
+  // 50.000 × 4 % / 2 + 30.000 × 4 % / 2 = 1.600 €
+  const e = rechne(firma("an-gesellschaft", { zahlungen: [{ datum: "2026-12-31", zinsen: "1600,00", tilgung: "0,00" }], verzicht: verzicht("2026-06-30", "20000,00") }));
+  assert.deepEqual([e.jahreswerte.zinsenEntstandenCent, e.jahreswerte.kapitalEndeCent, e.jahreswerte.zinsenOffenEndeCent], [160_000, 3_000_000, 0]);
+  const folge = rechne(firma("an-gesellschaft", { zahlungen: [{ datum: "2026-12-31", zinsen: "1600,00", tilgung: "0,00" }], verzicht: verzicht("2026-06-30", "20000,00") }), 2027);
+  assert.deepEqual([folge.jahreswerte.kapitalAnfangCent, folge.abschlussdatei?.darlehen["verzicht"]], [3_000_000, undefined]);
+});
+
+test("Verzicht in der Darlehensdatei: was nicht passt, bricht ab", () => {
+  const mit = (v: Datei, rest: Datei = {}): Datei => firma("an-gesellschaft", { zahlungen: [], verzicht: v, ...rest });
+  bricht(mit(verzicht("2026-06-30", "50000,01")), /nur noch 50\.000,00/);
+  bricht(mit(verzicht("2027-06-16", "50000,00")), /Zukunft/);
+  bricht(mit(verzicht("2026-06-30", "50000,00"), { zahlungen: null }), /echten Zahlungen/);
+  bricht(mit(verzicht("2026-06-30", "20000,00"), { rueckzahlung: { art: "gleiche-tilgung", rhythmus: "jahr", ersteZahlung: "2026-12-31", ende: "2030-12-31" } }), /nur einen Teil/);
+  bricht(firma("von-gesellschaft", { zahlungen: [], verzicht: verzicht("2026-06-30", "50000,00") }), /nur, wenn ein Gesellschafter/);
+  bricht(familie({ zahlungen: [], verzicht: verzicht("2026-06-30", "12000,00") }), /nur, wenn ein Gesellschafter/);
+});
