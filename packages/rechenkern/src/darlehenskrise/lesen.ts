@@ -1,6 +1,6 @@
 import { leseJson } from "../buchungen/json.ts";
 import { istObjekt } from "../buchungen/lesen.ts";
-import { type Tag, jahrVon } from "../gemeinsam/datum.ts";
+import { type Tag, jahrVon, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
 import { ladeWissen, unterstuetzteJahre } from "../gemeinsam/wissen.ts";
@@ -43,8 +43,7 @@ function leseWert(l: HoldingLeser, betrag: Cent): { werthaltig: Cent | null; nac
   return { werthaltig, nachweis };
 }
 
-function leseEreignis(kopf: HoldingLeser, art: Krisenereignis, betrag: Cent, datum: Tag): Darlehenskrise["ereignis"] {
-  const l = kopf.abschnitt(art);
+function leseEreignis(l: HoldingLeser, art: Exclude<Krisenereignis, "zinsverzicht">, betrag: Cent, datum: Tag): Darlehenskrise["ereignis"] {
   let e: Darlehenskrise["ereignis"];
   if (art === "ausfall") e = { art, grund: l.auswahl("grund", AUSFALL_GRUENDE) };
   else if (art === "rangruecktritt") {
@@ -64,7 +63,21 @@ function leseEreignis(kopf: HoldingLeser, art: Krisenereignis, betrag: Cent, dat
   return e;
 }
 
-function leseKrise(l: HoldingLeser, betrag: Cent, jetzt: Cent): Darlehenskrise["krise"] {
+/** Vor der Entstehung gibt es nichts, worauf verzichtet wird. Danach gelten die Regeln wie beim Darlehen (H 8.9 KStH). */
+function leseZinsverzicht(l: HoldingLeser, datum: Tag): { von: Tag; bis: Tag | null; vorEntstehung: boolean } {
+  const von = l.tag("von");
+  if (!l.hat("bis")) l.melde("„bis“ fehlt: letzter Tag, für den keine Zinsen mehr zu zahlen sind. Gilt der Verzicht bis auf Weiteres, schreib null.");
+  const bis = l.roh("bis") === null || !l.hat("bis") ? null : l.tag("bis");
+  const vorEntstehung = von >= datum;
+  if (bis !== null && bis < von) l.melde("„bis“ liegt vor „von“.");
+  else if (!vorEntstehung && (bis === null || bis > datum)) {
+    l.melde(`Der Verzicht betrifft Zinsen vor und nach dem ${tagAlsText(datum)}. Mach daraus zwei Dateien: eine für die Zinsen bis zu diesem Tag und eine für die Zinsen danach. Für beide gelten andere Regeln.`);
+  }
+  l.nur("besserungsschein", false, `Nicht unterstützt: Die Zinsen sollen wieder aufleben, wenn es der Gesellschaft besser geht. ${BERATUNG}`);
+  return { von, bis, vorEntstehung };
+}
+
+export function leseKrise(l: HoldingLeser, betrag: Cent, jetzt: Cent): Darlehenskrise["krise"] {
   const art = l.auswahl("art", KRISENARTEN);
   const wert = art === "stehen-gelassen" ? l.positiv("wert") : null;
   if (wert !== null && wert > betrag) l.melde("„wert“ ist höher als „betrag“.");
@@ -72,6 +85,16 @@ function leseKrise(l: HoldingLeser, betrag: Cent, jetzt: Cent): Darlehenskrise["
   if (art !== "keine" && art !== "unklar") l.nur("zwischendurchErholt", false, `Nicht unterstützt: Die Gesellschaft hatte sich zwischendurch erholt. Dann gibt es mehr als eine Krise. ${BERATUNG}`);
   l.unbekannteFelder();
   return { art, wert };
+}
+
+function vervollstaendige(l: HoldingLeser, zeitraum: ReturnType<typeof leseZinsverzicht>, betrag: Cent, geldgeber: Krisengeldgeber): Darlehenskrise["ereignis"] {
+  const wert = zeitraum.vorEntstehung ? { werthaltig: null, nachweis: null } : leseWert(l, betrag);
+  const kapitalruecklage = ((wert.werthaltig ?? 0) > 0 || l.hat("kapitalruecklage")) && l.antwort("kapitalruecklage");
+  if (!zeitraum.vorEntstehung && geldgeber.art !== "holding") {
+    l.nur("schonVersteuert", false, `Nicht unterstützt: Der Geldgeber hat diese Zinsen schon versteuert, z. B. weil er mehr als die Hälfte der Anteile hält und sie fällig waren (BFH, Urteil vom 17.09.2025, VIII R 30/23). ${BERATUNG}`);
+  }
+  l.unbekannteFelder();
+  return { art: "zinsverzicht", ...zeitraum, ...wert, kapitalruecklage };
 }
 
 export function leseDarlehenskrise(inhalt: string, heute: Tag): Darlehenskrise {
@@ -85,17 +108,20 @@ export function leseDarlehenskrise(inhalt: string, heute: Tag): Darlehenskrise {
   if (fehler.length > 0) throw new SteuernFehler(fehler);
   const art = l.auswahl("ereignis", Object.keys(KRISENEREIGNISSE) as Krisenereignis[]);
   const erstes = Math.min(...unterstuetzteJahre("darlehenskrise"));
-  if (art === "verzicht" && jahrVon(datum) < erstes) {
+  if ((art === "verzicht" || art === "zinsverzicht") && jahrVon(datum) < erstes) {
     throw new SteuernFehler(`Ein Verzicht vor ${erstes} wird nicht unterstützt. Such den unterschriebenen Verzicht heraus und sieh nach, ob er in den Abschlüssen seit ${jahrVon(datum)} richtig steht. Geh mit beidem zu einer Steuerberatung.`);
   }
   const wissen = ladeWissen("darlehenskrise", jahrVon(datum)); // bricht bei einem Jahr ohne Wissen ab
-  const betrag = l.groesserNull("betrag");
+  const abschnitt = l.abschnitt(art);
+  const zeitraum = art === "zinsverzicht" ? leseZinsverzicht(abschnitt, datum) : null;
+  const ohneBetrag = zeitraum?.vorEntstehung === true;
+  const betrag = ohneBetrag ? 0 : l.groesserNull("betrag");
   const geldgeber = leseGeldgeber(l.abschnitt("geldgeber"), wissen.wert("abzugsverbot"));
-  const ereignis = leseEreignis(l, art, betrag, datum);
+  const ereignis = art === "zinsverzicht" ? vervollstaendige(abschnitt, zeitraum!, betrag, geldgeber) : leseEreignis(abschnitt, art, betrag, datum);
   const ab1 = geldgeber.art === "gesellschafter" && !geldgeber.mittelbar && geldgeber.hoechsterAnteil >= wissen.wert("wesentlicheBeteiligung") * EIN_PROZENT;
   const d: Darlehenskrise = {
-    gesellschaft: l.text("gesellschaft"), darlehen: l.text("darlehen"), datum, gewaehrtAm: l.tag("gewaehrtAm"), offenVorher: l.groesserNull("offenVorher"), betrag, geldgeber, ereignis,
-    krise: ab1 && art !== "rangruecktritt" ? leseKrise(l.abschnitt("krise"), betrag, ereignis.art === "verzicht" ? ereignis.werthaltig ?? 0 : 0) : null,
+    gesellschaft: l.text("gesellschaft"), darlehen: l.text("darlehen"), datum, gewaehrtAm: l.tag("gewaehrtAm"), offenVorher: ohneBetrag ? 0 : l.groesserNull("offenVorher"), betrag, geldgeber, ereignis,
+    krise: ab1 && (art === "verzicht" || art === "ausfall") ? leseKrise(l.abschnitt("krise"), betrag, ereignis.art === "verzicht" ? ereignis.werthaltig ?? 0 : 0) : null,
   };
   if (d.gewaehrtAm > datum) l.melde("„gewaehrtAm“ liegt nach „datum“.");
   if (betrag > d.offenVorher) l.melde("„betrag“ ist höher als „offenVorher“.");

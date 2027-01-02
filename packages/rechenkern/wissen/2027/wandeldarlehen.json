@@ -1,0 +1,22 @@
+{
+  "jahr": 2027,
+  "thema": "wandeldarlehen",
+  "quellen": {
+    "estg20": {"titel": "§ 20 EStG, Abs. 1 Nr. 7, Abs. 2 Satz 1 Nr. 7, Abs. 4, 4a, 6 und 8", "url": "https://www.gesetze-im-internet.de/estg/__20.html", "geprueft": "2027-01-02"},
+    "estg17": {"titel": "§ 17 EStG", "url": "https://www.gesetze-im-internet.de/estg/__17.html", "geprueft": "2027-01-02"},
+    "estg32d": {"titel": "§ 32d EStG", "url": "https://www.gesetze-im-internet.de/estg/__32d.html", "geprueft": "2027-01-02"},
+    "estg6": {"titel": "§ 6 EStG, Abs. 6 Satz 1 (Tausch in einem Betrieb)", "url": "https://www.gesetze-im-internet.de/estg/__6.html", "geprueft": "2027-01-02"},
+    "kstg8b": {"titel": "§ 8b KStG", "url": "https://www.gesetze-im-internet.de/kstg_1977/__8b.html", "geprueft": "2027-01-02"},
+    "hgb255": {"titel": "§ 255 HGB", "url": "https://www.gesetze-im-internet.de/hgb/__255.html", "geprueft": "2027-01-02"},
+    "bfhWandel": {"titel": "BFH, Beschluss vom 13.10.2021, I R 37/18: Wandelanleihe und Aktien als einheitlicher Vorgang, Besteuerung der Wandlung offen gelassen", "url": "https://www.bundesfinanzhof.de/de/entscheidung/entscheidungen-online/detail/STRE202210031/", "geprueft": "2027-01-02"},
+    "bfhAbs4a": {"titel": "BFH, Urteil vom 03.06.2025, VIII R 9/22: wofür § 20 Abs. 4a Satz 3 EStG gilt", "url": "https://www.bundesfinanzhof.de/de/entscheidung/entscheidungen-online/detail/STRE202520264/", "geprueft": "2027-01-02"},
+    "bfhZuzahlung": {"titel": "BFH, Urteil vom 01.10.2014, IX R 55/13: Umtausch mit Zuzahlung, zu § 23 EStG", "url": "https://www.bundesfinanzhof.de/de/entscheidung/entscheidungen-online/detail/STRE201510016/", "geprueft": "2027-01-02"},
+    "esth11": {"titel": "Einkommensteuer-Handbuch 2025, H 11 „Novation“", "url": "https://esth.bundesfinanzministerium.de/esth/2025/A-Einkommensteuergesetz/II-Einkommen-2-24b/6-Vereinnahmung-und-Verausgabung-11-11b/Paragraf-11/inhalt.html", "geprueft": "2027-01-02"},
+    "esth17": {"titel": "Einkommensteuer-Handbuch 2025, H 17 (2) „Anwartschaften“", "url": "https://esth.bundesfinanzministerium.de/esth/2025/A-Einkommensteuergesetz/II-Einkommen-2-24b/8-Die-einzelnen-Einkunftsarten-13-24b/b-Gewerbebetrieb-15-17/Paragraf-17/inhalt.html", "geprueft": "2027-01-02"},
+    "bmfAbgeltung": {"titel": "BMF-Schreiben „Einzelfragen zur Abgeltungsteuer“ vom 14.05.2025, Rn. 50, 58 bis 60, 64 bis 66, 103 bis 107a, 119a und 135", "url": "https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Abgeltungsteuer/2025-05-14-einzelfragen-zur-abgeltungsteuer.pdf?__blob=publicationFile&v=2", "geprueft": "2027-01-02"}
+  },
+  "werte": {
+    "pauschal": {"wert": 5, "einheit": "Prozent", "text": "So viel vom Gewinn aus Anteilen gilt bei der Holding als nicht abziehbare Kosten. Der Rest bleibt frei", "quelle": "kstg8b", "stelle": "Abs. 3 Satz 1", "geprueft": "2027-01-02", "status": "belegt"}
+  },
+  "zeilen": {}
+}

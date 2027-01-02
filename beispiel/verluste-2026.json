@@ -41,6 +41,7 @@
     "ausschluss": {
       "eigeneVerrechnung": false,
       "weitererVerlust": false,
+      "verkaufOderAufgabe": false,
       "veranlagungGewechselt": false,
       "kapitalImBescheid": false,
       "freibetragOderRiester": false

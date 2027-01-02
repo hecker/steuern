@@ -37,6 +37,7 @@ import { EST_AUSSCHLUESSE } from "./einkommensteuer/format.ts";
 import { DATEV_NICHT_UNTERSTUETZT } from "./datev/format.ts";
 import { DATEV_LESEN_NICHT_UNTERSTUETZT } from "./datev/lesung.ts";
 import { DARLEHENSVERTRAG_AUSSCHLUESSE, DARLEHEN_NICHT_UNTERSTUETZT } from "./darlehen/format.ts";
+import { WANDELDARLEHEN_AUSSCHLUESSE, WANDELDARLEHEN_NICHT_UNTERSTUETZT } from "./wandeldarlehen/format.ts";
 import { DARLEHENSKRISE_AUSSCHLUESSE, DARLEHENSKRISE_NICHT_UNTERSTUETZT } from "./darlehenskrise/format.ts";
 import { NICHT_UNTERSTUETZT } from "./euer/euer.ts";
 import { VERKAUF_AUSSCHLUESSE, VERKAUF_AUSSCHLUESSE_HOLDING, VERKAUF_AUSSCHLUESSE_PRIVAT, VERKAUF_NICHT_UNTERSTUETZT } from "./firmenverkauf/format.ts";
@@ -465,11 +466,19 @@ export const umfang = (): readonly Umfang[] => [
   },
   {
     id: "darlehenskrise",
-    titel: "Darlehen an die eigene GmbH oder UG in der Krise: Verzicht, Rangrücktritt und Ausfall, Folgen für Firma und Geldgeber",
+    titel: "Darlehen an die eigene GmbH oder UG in der Krise: Verzicht auf Darlehen oder Zinsen, Rangrücktritt und Ausfall, Folgen für Firma und Geldgeber",
     fuerWen: "Gesellschafter, Familie oder Holding, die einer GmbH oder UG Geld geliehen haben. Das Jahr meint den Tag von Verzicht, Rangrücktritt oder Ausfall",
     jahre: unterstuetzteJahre("darlehenskrise"),
     nichtUnterstuetzt: DARLEHENSKRISE_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(DARLEHENSKRISE_AUSSCHLUESSE),
+  },
+  {
+    id: "wandeldarlehen",
+    titel: "Wandeldarlehen und SAFE aus Sicht des Geldgebers: Umwandlung in Anteile, Verkauf und Ausfall",
+    fuerWen: "Privatperson oder Holding, die einer jungen GmbH oder UG Geld gegeben hat, das zu Anteilen werden soll. Das Jahr meint den Tag von Umwandlung, Verkauf oder Ausfall",
+    jahre: unterstuetzteJahre("wandeldarlehen"),
+    nichtUnterstuetzt: WANDELDARLEHEN_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(WANDELDARLEHEN_AUSSCHLUESSE),
   },
   {
     id: "finanzierungsvergleich",

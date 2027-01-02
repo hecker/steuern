@@ -38,6 +38,7 @@ Auch ein geplantes Darlehen lässt sich so durchrechnen: `zahlungen` ist dann `n
 | `beherrschung` | `"ja"`, `"nein"` oder `"unklar"`. Nötig, wenn in der Familie die Zinsen abgezogen werden oder eine nahestehende Person der Gesellschaft Geld leiht. Siehe unten |
 | `familie` | nur bei `familie`: `unabhaengig` (`true`, wenn beide volljährig und wirtschaftlich unabhängig sind) und `fuerAnschaffung` (`true`, wenn das Geld eine Anschaffung oder Herstellung bezahlt, z. B. eine Wohnung, und dafür sonst ein Kredit bei Fremden nötig gewesen wäre) |
 | `gesellschaft` | nur mit Gesellschaft, siehe unten |
+| `verzicht` | freiwillig, nur wenn ein Gesellschafter ganz oder teilweise auf das Darlehen an seine Gesellschaft verzichtet hat. Trag den Abschnitt `verzicht` unverändert ein, den `pnpm steuern darlehenskrise` nennt, siehe [Krisendatei](darlehenskrisedatei.md). Dazu müssen unter `zahlungen` die echten Zahlungen stehen. Ein Teil geht nur bei `endfaellig`. Zinsen und Rest rechnet das Programm ab diesem Tag neu |
 | `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen [unten](#ausschlussfragen) |
 
 ## `rueckzahlung`
@@ -85,11 +86,11 @@ Nahestehend im Sinn der Steuer auf Zinsen ist nicht jeder Verwandte. Gemeint ist
 | Feld | `true`, wenn das zutrifft |
 | --- | --- |
 | `rangruecktritt` | Es gibt einen Rangrücktritt, und der Befehl „darlehenskrise“ sagt nicht, dass die Schuld in der Steuerbilanz bleibt. Der Wortlaut entscheidet: Muss die Gesellschaft nur aus künftigen Gewinnen oder Einnahmen zurückzahlen, verschwindet die Schuld aus der Steuerbilanz und erhöht den Gewinn (§ 5 Abs. 2a EStG, BMF-Schreiben vom 08.09.2006). |
-| `verzicht` | Jemand verzichtet auf Darlehen oder Zinsen, auch nur teilweise, vorübergehend oder mit Besserungsschein. Bei einer Gesellschaft ist nur der Teil eine Einlage, der noch etwas wert war. Beim Gesellschafter gilt dieser Teil als zugeflossen, der Rest kann bei der Gesellschaft Gewinn sein (H 8.9 KStH). Den Verzicht auf ein Darlehen an eine GmbH oder UG rechnet der Befehl „darlehenskrise“. In der Familie kann es eine Schenkung sein. |
+| `verzicht` | Jemand verzichtet auf Zinsen oder auf ein Darlehen, auch nur teilweise oder vorübergehend. Nicht gemeint ist ein Gesellschafter, der auf das Darlehen an seine GmbH oder UG verzichtet: Das rechnet der Befehl „darlehenskrise“, und der Eintrag daraus steht hier unter „verzicht“. Den Verzicht auf Zinsen an eine GmbH oder UG rechnet „darlehenskrise“ auch, hier geht er nicht. In der Familie kann es eine Schenkung sein. |
 | `ausfall` | Das Geld oder die Zinsen sind ganz oder teilweise verloren oder gefährdet, z. B. durch Zahlungsprobleme oder Insolvenz, oder damit war schon bei der Auszahlung zu rechnen. Den Ausfall eines Darlehens an eine GmbH oder UG rechnet der Befehl „darlehenskrise“. |
 | `geaendert` | Der Vertrag wurde nach der ersten Auszahlung geändert, z. B. Zins, Rate oder Laufzeit, oder Zahlungen wurden gestundet. |
 | `ohneVertrag` | Es gibt gar keine Vereinbarung, das Geld läuft nur über ein Verrechnungskonto. |
-| `gewinnabhaengig` | Zins oder Rückzahlung hängen vom Gewinn ab, oder das Darlehen kann in Anteile getauscht werden, z. B. stille Beteiligung, Wandeldarlehen oder SAFE. |
+| `gewinnabhaengig` | Zins oder Rückzahlung hängen vom Gewinn ab, oder das Darlehen kann in Anteile getauscht werden, z. B. stille Beteiligung, Wandeldarlehen oder SAFE. Was Wandeldarlehen und SAFE für den Geldgeber bedeuten, rechnet der Befehl „wandeldarlehen“. |
 | `andereZinsen` | Der Zins ist nicht fest, es gibt Zinseszins, Gebühren, einen Abschlag bei der Auszahlung oder tilgungsfreie Zeiten mit späteren Raten. |
 | `fremdwaehrung` | Das Darlehen lautet auf eine fremde Währung. |
 | `ausland` | Jemand der Beteiligten wohnt oder sitzt nicht in Deutschland. |

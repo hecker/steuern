@@ -1,6 +1,7 @@
 /** Die Darlehensdatei: ein Darlehen zwischen Angehörigen oder zwischen einer GmbH oder UG und ihrem Gesellschafter. */
 import type { Tag } from "../gemeinsam/datum.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
+import type { Darlehensverzicht } from "../gmbh/format.ts";
 import type { Prozent, ZINSMETHODEN } from "../holding/format.ts";
 
 export const DARLEHENSFORMAT = "steuern-darlehen/1";
@@ -22,11 +23,11 @@ export const PERSONEN = ["gesellschafter", "nahestehende-person"] as const;
 /** Jede Frage muss mit true oder false beantwortet sein. Ein true bricht ab. */
 export const DARLEHENSVERTRAG_AUSSCHLUESSE = {
   rangruecktritt: "Es gibt einen Rangrücktritt, und der Befehl „darlehenskrise“ sagt nicht, dass die Schuld in der Steuerbilanz bleibt. Der Wortlaut entscheidet: Muss die Gesellschaft nur aus künftigen Gewinnen oder Einnahmen zurückzahlen, verschwindet die Schuld aus der Steuerbilanz und erhöht den Gewinn (§ 5 Abs. 2a EStG, BMF-Schreiben vom 08.09.2006).",
-  verzicht: "Jemand verzichtet auf Darlehen oder Zinsen, auch nur teilweise, vorübergehend oder mit Besserungsschein. Bei einer Gesellschaft ist nur der Teil eine Einlage, der noch etwas wert war. Beim Gesellschafter gilt dieser Teil als zugeflossen, der Rest kann bei der Gesellschaft Gewinn sein (H 8.9 KStH). Den Verzicht auf ein Darlehen an eine GmbH oder UG rechnet der Befehl „darlehenskrise“. In der Familie kann es eine Schenkung sein.",
+  verzicht: "Jemand verzichtet auf Zinsen oder auf ein Darlehen, auch nur teilweise oder vorübergehend. Nicht gemeint ist ein Gesellschafter, der auf das Darlehen an seine GmbH oder UG verzichtet: Das rechnet der Befehl „darlehenskrise“, und der Eintrag daraus steht hier unter „verzicht“. Den Verzicht auf Zinsen an eine GmbH oder UG rechnet „darlehenskrise“ auch, hier geht er nicht. In der Familie kann es eine Schenkung sein.",
   ausfall: "Das Geld oder die Zinsen sind ganz oder teilweise verloren oder gefährdet, z. B. durch Zahlungsprobleme oder Insolvenz, oder damit war schon bei der Auszahlung zu rechnen. Den Ausfall eines Darlehens an eine GmbH oder UG rechnet der Befehl „darlehenskrise“.",
   geaendert: "Der Vertrag wurde nach der ersten Auszahlung geändert, z. B. Zins, Rate oder Laufzeit, oder Zahlungen wurden gestundet.",
   ohneVertrag: "Es gibt gar keine Vereinbarung, das Geld läuft nur über ein Verrechnungskonto.",
-  gewinnabhaengig: "Zins oder Rückzahlung hängen vom Gewinn ab, oder das Darlehen kann in Anteile getauscht werden, z. B. stille Beteiligung, Wandeldarlehen oder SAFE.",
+  gewinnabhaengig: "Zins oder Rückzahlung hängen vom Gewinn ab, oder das Darlehen kann in Anteile getauscht werden, z. B. stille Beteiligung, Wandeldarlehen oder SAFE. Was Wandeldarlehen und SAFE für den Geldgeber bedeuten, rechnet der Befehl „wandeldarlehen“.",
   andereZinsen: "Der Zins ist nicht fest, es gibt Zinseszins, Gebühren, einen Abschlag bei der Auszahlung oder tilgungsfreie Zeiten mit späteren Raten.",
   fremdwaehrung: "Das Darlehen lautet auf eine fremde Währung.",
   ausland: "Jemand der Beteiligten wohnt oder sitzt nicht in Deutschland.",
@@ -69,6 +70,8 @@ export interface Darlehensdatei {
   rueckzahlung: Rueckzahlung;
   /** null: noch nichts eingetragen, alles nach Plan */
   zahlungen: Darlehenszahlung[] | null;
+  /** Nur beim Darlehen eines Gesellschafters an seine Gesellschaft: Werte aus dem Befehl „darlehenskrise“ */
+  verzicht: Darlehensverzicht | null;
   schriftlichAm: Tag | null;
   sicherheit: string | null;
   vergleichszins: { satz: Prozent; quelle: string; vom: Tag } | null;

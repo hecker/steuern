@@ -53,6 +53,10 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `darlehenskrise-verzicht-2026.json` | Gesellschafterin verzichtet auf 60.000 €, das Darlehen ist noch 9.000 € wert |
 | `darlehenskrise-holding-2026.json` | Holding verliert ein Darlehen über 40.000 € an eine Firma, an der sie 30 % hält |
 | `darlehenskrise-rangruecktritt-2027.json` | Geplanter Rangrücktritt, bei dem die Schuld in der Steuerbilanz bleibt |
+| `darlehenskrise-zinsen-2026.json` | Gesellschafterin verzichtet auf 3.000 € offene Zinsen, die noch 1.000 € wert sind |
+| `wandeldarlehen-2026.json` | Wandeldarlehen über 50.000 € wird mit 4.500 € Zinsen zu Anteilen |
+| `wandeldarlehen-verkauf-2026.json` | Privatperson verkauft ein Wandeldarlehen über 20.000 € für 26.500 € |
+| `wandeldarlehen-holding-2026.json` | Holding ohne Anteile verliert ein Wandeldarlehen über 40.000 € |
 | `schenkung-zinsvorteil-2027.json` | der Zinsvorteil aus `darlehen-zinslos-2027.json` als Schenkung |
 | `erbfall-ehepartner-2025.json` | Ehefrau erbt von ihrem Mann Geld und Hausrat, mit Zugewinnausgleich |
 | `erbfall-ausland-2026.json` | Ehefrau erbt Geld und ein Ferienhaus in Spanien, mit Witwenrente und Steuer in Spanien |
@@ -585,6 +589,21 @@ Die geerbte Wohnung kaufte die Großmutter am 02.10.2017. Die zehn Jahre enden a
 - Gesellschafterin: Verlust bei den Kapitalerträgen 60.000 − 24.000 = **36.000 €**. Die Anteile kosten sie 24.000 € mehr: Darlehensverlust 24.000 − 9.000 = **15.000 €** und Einlage **9.000 €**
 
 **Ausfall bei der Holding 2026:** 30 % sind mehr als 25 %, und der Nachweis fehlt: **40.000 €** mindern das Jahresergebnis, aber nicht die Steuer.
+
+**Verzicht auf Zinsen 2026:** 3.000 € sind entstanden und offen, am Tag des Verzichts noch 1.000 € wert.
+
+- Gesellschaft: Einlage 1.000 €, Gewinn 3.000 − 1.000 = **2.000 €**
+- Gesellschafterin: **1.000 €** Zinsen gelten als zugeflossen, und ihre Anteile kosten sie 1.000 € mehr
+
+**Wandeldarlehen 2026:** 50.000 € zu 6 %, umgewandelt nach 18 Monaten. Zinsen: 50.000 × 6 % × 1,5 = 4.500 €. Dazu zahlt sie 625 € in Geld.
+
+- Ohne Gewinn: Die Anteile kosten 50.000 + 4.500 + 625 = **55.125 €**
+- Als Tausch: Die Anteile sind 68.750 € wert, Gewinn 68.750 − 55.125 = **13.625 €**
+- Nach beiden Ansichten sind die 4.500 € Zinsen Kapitalertrag 2026
+
+**Wandeldarlehen verkauft 2026:** 26.500 − 500 Kosten − 20.000 = **6.000 €** Gewinn.
+
+**Wandeldarlehen der Holding fällt aus 2026:** 40.000 € zu 3 %, ein Jahr lang: 1.200 € Zinsen waren schon Ertrag. Die Holding hatte nie Anteile, also mindern **41.200 €** die Steuer.
 
 **Abschluss 2025 übernehmen:** Bilanz mit 43.080 € auf beiden Seiten.
 

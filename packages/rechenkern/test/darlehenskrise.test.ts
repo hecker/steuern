@@ -302,16 +302,106 @@ test("Holding-Abschluss: was nicht sicher geht, bricht ab", () => {
   bricht(() => schliesse(holdingdatei("30", "0", [{ ...v, betrag: "20000,01" }])), /Offen sind nur noch/);
   bricht(() => schliesse(holdingdatei("40", "0", [v])), /hoechsterAnteil/);
   bricht(() => schliesse(holdingdatei("30", "0", [v, { ...v, datum: "2026-08-01" }])), /Offen sind nur noch/);
-  const safe = holdingdatei("30", "0", [v]);
-  safe.annahmen = { wandlung: "ohne-gewinn", safe: "wie-forderung" };
-  safe.darlehen[0].art = "wandeldarlehen";
-  bricht(() => schliesse(safe), /nicht bei Wandeldarlehen/);
+  const wandel = holdingdatei("20", "0", [vorgang(verzicht("0,00", { betrag: "20000,00", geldgeber: holding("20", { nahestehend: false }) }))]);
+  wandel.darlehen[0].art = "wandeldarlehen";
+  bricht(() => schliesse(wandel), /Verzicht auf ein Wandeldarlehen wird nicht unterstützt/);
+});
+
+/** 3.000 € Zinsen sind am 30.06.2026 entstanden und offen */
+const zinsverzicht = (werthaltig: string | null, rest: Datei = {}, mehr: Datei = {}): Datei => basis("zinsverzicht", {
+  offenVorher: "3000,00", betrag: "3000,00",
+  zinsverzicht: { von: "2025-07-01", bis: "2026-06-30", werthaltig, nachweis: werthaltig === null ? null : "Zwischenbilanz", kapitalruecklage: true, besserungsschein: false, schonVersteuert: false, ...mehr }, ...rest,
+});
+const vorher = (von: string, bis: string | null, rest: Datei = {}): Datei => basis("zinsverzicht", { offenVorher: undefined, betrag: undefined, zinsverzicht: { von, bis, besserungsschein: false }, ...rest });
+
+test("Verzicht auf entstandene Zinsen: werthaltiger Teil ist Einlage und gilt als zugeflossen", () => {
+  const e = rechne(zinsverzicht("1000,00"));
+  assert.deepEqual([e.firma.einlageCent, e.firma.gewinnCent], [100_000, 200_000]);
+  assert.deepEqual(posten(e), { zufluss: 1_000, einlage: 1_000, "zaehlt-nicht": 2_000 });
+  assert.deepEqual(e.uebernahme?.werte, { zinsverzicht: { datum: "2026-06-30", betrag: "3000,00", werthaltig: "1000,00", kapitalruecklage: true } });
+  const nichts = rechne(zinsverzicht("0,00"));
+  assert.deepEqual([nichts.firma.gewinnCent, posten(nichts)], [300_000, { "zaehlt-nicht": 3_000 }]);
+  const ohne = rechne(zinsverzicht(null));
+  assert.deepEqual([ohne.firma.stand, ohne.geber.stand, ohne.uebernahme], ["spanne", "offen", null]);
+  assert.match(ohne.offeneRechtsfragen.join(), /Forderung auf Zinsen/);
+});
+
+test("Verzicht auf künftige Zinsen: kein Gewinn, keine Einlage, kein Zufluss", () => {
+  for (const d of [vorher("2026-06-30", null), vorher("2026-07-01", "2026-12-31")]) {
+    const e = rechne(d);
+    assert.deepEqual([e.firma.stand, e.firma.gewinnCent, e.firma.einlageCent, posten(e), e.uebernahme], ["unveraendert", 0, 0, {}, null]);
+  }
+});
+
+test("Verzicht auf Zinsen: Der Tag trennt, gemischte Zeiträume brechen ab", () => {
+  for (const mehr of [{ bis: null }, { bis: "2026-07-01" }, { von: "2026-06-29", bis: "2026-07-01" }]) bricht(() => rechne(zinsverzicht("0,00", {}, mehr)), /zwei Dateien/);
+  bricht(() => rechne(zinsverzicht("0,00", {}, { bis: "2025-06-30" })), /„bis“ liegt vor „von“/);
+  bricht(() => rechne(zinsverzicht("0,00", {}, { bis: undefined })), /„bis“ fehlt/);
+  bricht(() => rechne(zinsverzicht("0,00", {}, { besserungsschein: true })), /wieder aufleben/);
+  bricht(() => rechne(zinsverzicht("0,00", {}, { schonVersteuert: true })), /VIII R 30\/23/);
+  bricht(() => rechne(zinsverzicht("3000,01")), /werthaltig/);
+});
+
+test("Verzicht der Holding auf Zinsen: über 25 % bleibt der Verlust offen", () => {
+  const mit = (werthaltig: string, g: Datei): Krisenergebnis => rechne(zinsverzicht(werthaltig, { geldgeber: g }, { schonVersteuert: undefined }));
+  assert.deepEqual(posten(mit("1000,00", holding("25", { nahestehend: false }))), { einlage: 1_000, abziehbar: 2_000 });
+  const ueber = mit("1000,00", holding("25,01", { gegenbeweis: "nein" }));
+  assert.deepEqual([ueber.geber.stand, posten(ueber), ueber.uebernahme], ["offen", { einlage: 1_000, offen: 2_000 }, null]);
+  // Voll werthaltig gibt es keinen Verlust, also auch nichts Offenes.
+  const voll = mit("3000,00", holding("100", { gegenbeweis: "nein" }));
+  assert.deepEqual([voll.geber.stand, posten(voll), voll.uebernahme?.werte["art"]], ["gerechnet", { einlage: 3_000 }, "zinsverzicht"]);
+});
+
+test("Holding-Abschluss übernimmt den Verzicht auf Zinsen, vor und nach der Entstehung", () => {
+  const nah = holding("20", { nahestehend: false });
+  // 20.000 × 6 % × 6 / 12 = 600, davon 200 werthaltig. Danach laufen wieder 600 auf.
+  const v = rechne(zinsverzicht("200,00", { datum: "2026-07-01", offenVorher: "600,00", betrag: "600,00", geldgeber: nah }, { von: "2026-01-01", schonVersteuert: undefined })).uebernahme?.werte;
+  const nachher = schliesse(holdingdatei("20", "6", [v])).a;
+  assert.deepEqual([euro(nachher, "1010"), euro(nachher, "1110"), euro(nachher, "1200"), Math.abs(euro(nachher, "4150"))], [10_200, 20_000, 600, 400]);
+  bricht(() => schliesse(holdingdatei("20", "6", [{ ...v, betrag: "600,01" }])), /nur 600,00 € Zinsen offen/);
+  bricht(() => schliesse(holdingdatei("30", "6", [{ ...v, hoechsterAnteil: "30" }])), /nicht belegt/);
+  // Ab dem 01.07. gar keine Zinsen mehr, oder nur drei Monate lang
+  for (const [bis, offen] of [[null, 600], ["2026-09-30", 900]] as const) {
+    const p = rechne(vorher("2026-07-01", bis, { datum: "2026-07-01", geldgeber: nah })).uebernahme?.werte;
+    const a = schliesse(holdingdatei("20", "6", [p])).a;
+    assert.deepEqual([euro(a, "1110"), euro(a, "1200"), Math.abs(euro(a, "4150"))], [20_000, offen, 0]);
+    assert.equal(a.hinweise.some((h) => /Trag ihn 2027 wieder/.test(h)), bis === null);
+    bricht(() => schliesse(holdingdatei("20", "6", [p, { ...p, von: "2026-08-01" }])), /schon einen Verzicht/);
+  }
+});
+
+test("GmbH-Abschluss übernimmt den Verzicht auf Zinsen: 3.000 €, davon 1.000 € werthaltig", () => {
+  const zinsen = (bis: string) => leseBuchhaltung(datei(2026, FIRMA, [
+    { art: "ausgabe", kategorie: "schuldzinsenUebrige", steuerfall: "ohne-umsatzsteuer", text: "Zinsen", brutto: "3000,00", rechnungsdatum: bis, leistungsdatum: bis, zahlungsdatum: null },
+  ])).buchhaltung;
+  const g = JSON.parse(gmbh(zinsverzicht("1000,00"), { jahresende: "60000,00", zinsen: "3000,00", ueber25Prozent: true }));
+  // Genug Vermögen, sonst bricht der Abschluss wegen Überschuldung ab
+  g.vorjahr.salden = { "1500": "100000,00", "2000": "25000,00", "2020": "15000,00", "2300": "60000,00" };
+  g.geldkonten[0].jahresende = "100000,00";
+  const a = leseAbschlussangaben(JSON.stringify(g));
+  const e = berechneGmbh(zinsen("2026-06-30"), a);
+  const haben = (konto: string): number => -(e.saldenliste.find((s) => s.konto === konto)?.saldoCent ?? 0) / 100;
+  // Aufwand 3.000, Ertrag 2.000. Die Rücklage steigt um 1.000.
+  assert.deepEqual(["2010", "4130", "7010", "2300"].map(haben), [1_000, 2_000, -3_000, 60_000]);
+  assert.equal(Math.abs(haben("2200")), 0);
+  assert.equal(e.jahresergebnisCent, -100_000);
+  bricht(() => berechneGmbh(LEER, a), /nur 0,00 € Zinsen offen/);
+  bricht(() => berechneGmbh(zinsen("2026-07-01"), a), /nur 0,00 € Zinsen offen/);
+});
+
+test("Texte: je Vorschrift ein Absatz, Besserung und nahestehende Person richtig benannt", () => {
+  assert.match(rechne(verzicht("20000,00")).geber.text, /\n\n/);
+  const nah = rechne(ohneKrise(ausfall("mangels-masse-abgelehnt", { geldgeber: { art: "nahestehende-person", name: "Test", zinslos: false, mittelbar: false } }))).geber.text;
+  assert.match(nah, /wenn dir jemand nahesteht/);
+  assert.doesNotMatch(nah, /an der du mindestens/);
 });
 
 test("Beispiele von Hand nachgerechnet, siehe beispiel/README.md", () => {
   const v = rechne(lies("darlehenskrise-verzicht-2026.json"));
   assert.deepEqual([v.firma.gewinnCent, posten(v)], [5_100_000, { einlage: 9_000, paragraf17: 15_000, paragraf20: 36_000 }]);
   assert.deepEqual(posten(rechne(lies("darlehenskrise-holding-2026.json"))), { "nicht-abziehbar": 40_000 });
+  const z = rechne(lies("darlehenskrise-zinsen-2026.json"));
+  assert.deepEqual([z.firma.gewinnCent, z.firma.einlageCent, posten(z)], [200_000, 100_000, { zufluss: 1_000, einlage: 1_000, "zaehlt-nicht": 2_000 }]);
   const r = rechne(lies("darlehenskrise-rangruecktritt-2027.json"));
   assert.deepEqual([r.firma.stand, r.geplant], ["unveraendert", true]);
 });

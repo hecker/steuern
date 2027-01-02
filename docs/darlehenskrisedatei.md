@@ -2,14 +2,14 @@
 
 **Kann die Firma Rechnungen nicht mehr bezahlen, oder hat sie mehr Schulden als Vermögen? Hol dir sofort rechtlichen Rat, bevor du etwas unterschreibst oder zurückzahlst.** Für den Insolvenzantrag gibt es kurze Fristen (§ 15a InsO). Das Programm stellt nie fest, dass keine Insolvenz vorliegt.
 
-Eine JSON-Datei je Darlehen und Ereignis: jemand verzichtet, tritt im Rang zurück, oder das Geld ist verloren. Schuldnerin ist immer eine GmbH oder UG. Beispiele: [Verzicht](../beispiel/darlehenskrise-verzicht-2026.json), [Ausfall bei der Holding](../beispiel/darlehenskrise-holding-2026.json), [Rangrücktritt](../beispiel/darlehenskrise-rangruecktritt-2027.json).
+Eine JSON-Datei je Darlehen und Ereignis: jemand verzichtet auf das Darlehen oder auf Zinsen, tritt im Rang zurück, oder das Geld ist verloren. Schuldnerin ist immer eine GmbH oder UG. Beispiele: [Verzicht](../beispiel/darlehenskrise-verzicht-2026.json), [Ausfall bei der Holding](../beispiel/darlehenskrise-holding-2026.json), [Rangrücktritt](../beispiel/darlehenskrise-rangruecktritt-2027.json), [Verzicht auf Zinsen](../beispiel/darlehenskrise-zinsen-2026.json). Wandeldarlehen und SAFE haben eine [eigene Datei](wandeldarlehensdatei.md).
 
 ```sh
 pnpm steuern darlehenskrise <datei>          # Folgen für Gesellschaft und Geldgeber
 pnpm steuern darlehenskrise <datei> --json   # zur Weiterverarbeitung
 ```
 
-Möglich sind Ereignisse von 2025 bis 2027. Verzicht und Rangrücktritt dürfen geplant sein.
+Möglich sind Ereignisse von 2025 bis 2027. Verzicht, auch auf Zinsen, und Rangrücktritt dürfen geplant sein.
 
 Beträge stehen in Anführungszeichen, mit zwei Nachkommastellen und ohne Tausenderpunkt: `"1234,56"`. Tage haben die Form `JJJJ-MM-TT`. Unbekannte Felder brechen ab.
 
@@ -19,14 +19,14 @@ Beträge stehen in Anführungszeichen, mit zwei Nachkommastellen und ohne Tausen
 | --- | --- |
 | `format` | `"steuern-darlehenskrise/1"` |
 | `gesellschaft`, `darlehen` | Namen, genauso wie in der Abschlussdatei oder Holdingdatei |
-| `ereignis` | `verzicht`, `rangruecktritt` oder `ausfall` |
+| `ereignis` | `verzicht`, `zinsverzicht`, `rangruecktritt` oder `ausfall` |
 | `datum` | Tag des Ereignisses. Beim Ausfall der Tag, an dem feststand, dass nichts mehr kommt |
 | `gewaehrtAm` | Tag der Auszahlung |
-| `offenVorher` | offener Betrag kurz davor, ohne Zinsen |
-| `betrag` | der Teil, um den es geht. Beim Ausfall gleich `offenVorher` |
+| `offenVorher` | offener Betrag kurz davor, ohne Zinsen. Bei `zinsverzicht` nur die offenen Zinsen |
+| `betrag` | der Teil, um den es geht. Beim Ausfall gleich `offenVorher`. Bei `zinsverzicht` auf künftige Zinsen fallen beide weg |
 | `geldgeber` | siehe unten |
-| `krise` | nur beim Gesellschafter ab 1 % Anteil mit `mittelbar`: `false`, nicht beim Rangrücktritt, siehe unten |
-| `verzicht`, `rangruecktritt`, `ausfall` | der Abschnitt zum Ereignis, siehe unten |
+| `krise` | nur beim Gesellschafter ab 1 % Anteil mit `mittelbar`: `false`, nicht bei Rangrücktritt und `zinsverzicht`, siehe unten |
+| `verzicht`, `zinsverzicht`, `rangruecktritt`, `ausfall` | der Abschnitt zum Ereignis, siehe unten |
 | `ausschluss` | Fragen mit `true` oder `false`, siehe [unten](#ausschlussfragen) |
 
 ### `geldgeber`
@@ -65,6 +65,21 @@ Außer bei `keine` und `unklar` gehört `zwischendurchErholt` dazu. Nur `false` 
 | `kapitalruecklage` | Geht der werthaltige Teil in die Kapitalrücklage? |
 | `besserungsschein` | Lebt die Schuld wieder auf, wenn es der Gesellschaft besser geht? |
 | `besserungAm` | freiwillig, der Tag, an dem sie wieder auflebte |
+
+### `zinsverzicht`
+
+Wann verzichtet wird, entscheidet (H 8.9 KStH):
+
+- **Auf Zinsen, die noch nicht entstanden sind:** `von` ist der Tag des Verzichts oder später. Es gibt keine Zinsen mehr, also auch keinen Aufwand, keinen Gewinn, keine Einlage und keinen Zufluss.
+- **Auf Zinsen, die schon entstanden sind:** `bis` ist der Tag des Verzichts oder früher. Was sie noch wert waren, ist Einlage und gilt beim Geldgeber als zugeflossen. Der Rest ist Gewinn der Gesellschaft.
+- **Auf beides:** zwei Dateien. Sonst bricht das Programm ab.
+
+| Feld | Bedeutung |
+| --- | --- |
+| `von`, `bis` | erster und letzter Tag, für den keine Zinsen zu zahlen sind. `bis` `null`: bis auf Weiteres |
+| `besserungsschein` | `true`, wenn die Zinsen wieder aufleben, sobald es der Gesellschaft besser geht. Das bricht ab |
+| `werthaltig`, `nachweis`, `kapitalruecklage` | wie beim Verzicht, nur bei schon entstandenen Zinsen |
+| `schonVersteuert` | nur bei einer Privatperson und schon entstandenen Zinsen: Hat sie die Zinsen schon versteuert? `true` bricht ab. Hält sie mehr als die Hälfte der Anteile, kann das schon bei Fälligkeit so sein, auch ohne Zahlung (BFH vom 17.09.2025, VIII R 30/23) |
 
 ### `rangruecktritt`
 
@@ -105,10 +120,10 @@ Ein `true` bricht ab.
 | --- | --- |
 | `sanierung` | Auch andere verzichten, z. B. Bank, Lieferanten oder Vermieter, oder der Verzicht gehört zu einem Plan, der die Firma retten soll. Dann kann der Gewinn steuerfrei sein, dafür gehen alte Verluste verloren (§ 3a EStG). |
 | `geschaeftlich` | Der Verzicht hat einen geschäftlichen Grund, den auch ein Fremder gehabt hätte, z. B. eine Lieferbeziehung. Dann ist er keine Einlage. |
-| `zinsen` | Der Geldgeber verzichtet auch auf offene Zinsen. Der Teil, der noch etwas wert ist, gilt bei ihm als zugeflossen (H 8.9 KStH). |
+| `zinsen` | In „betrag“ stecken Darlehen und Zinsen zusammen. Für beides gelten andere Regeln. Mach daraus zwei Dateien: eine mit „verzicht“ nur für das Darlehen und eine mit „zinsverzicht“ nur für die Zinsen. |
 | `nichtAusgezahlt` | Der Geldgeber hat den Betrag nicht selbst in Geld ausgezahlt, z. B. weil Gehalt, Kaufpreis oder Miete stehen blieb oder er die Forderung gekauft, geerbt oder geschenkt bekommen hat. |
 | `frueher` | Dasselbe Darlehen wurde früher schon ganz oder teilweise abgeschrieben, erlassen oder mit einem Rangrücktritt geändert. |
-| `umwandelbar` | Es ist ein Wandeldarlehen, ein SAFE oder eine stille Beteiligung, oder Zins oder Rückzahlung hängen vom Gewinn ab. |
+| `umwandelbar` | Es ist ein Wandeldarlehen, ein SAFE oder eine stille Beteiligung, oder Zins oder Rückzahlung hängen vom Gewinn ab. Was Wandeldarlehen und SAFE für den Geldgeber bedeuten, rechnet der Befehl „wandeldarlehen“. |
 | `betriebsvermoegen` | Der private Geldgeber hält das Darlehen oder seine Anteile in einem Betrieb, oder es gibt eine Betriebsaufspaltung (Firma und Geldgeber teilen sich z. B. ein Grundstück und dieselben Eigentümer). |
 | `sicherheit` | Es gibt eine Sicherheit, eine Bürgschaft oder jemanden, der für die Schuld einsteht. |
 | `ausland` | Jemand der Beteiligten wohnt oder sitzt nicht in Deutschland. |

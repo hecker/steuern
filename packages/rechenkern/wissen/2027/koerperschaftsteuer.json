@@ -12,7 +12,8 @@
     "estg36": {"titel": "§ 36 EStG", "url": "https://www.gesetze-im-internet.de/estg/__36.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
     "estg37": {"titel": "§ 37 EStG", "url": "https://www.gesetze-im-internet.de/estg/__37.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
     "seitz": {"titel": "Seitz Partner: SAFE, Besonderheiten nach deutschem Recht", "url": "https://www.seitzpartner.de/blog/finanzierungsmittel-fuer-start-ups-simple-agreement-for-future-equity-safe-besonderheiten-nach-deutschem-recht/", "geprueft": "2026-12-31", "hinweis": "Fachbeitrag, keine amtliche Aussage."},
-    "gkk": {"titel": "GKK Partners: Besteuerung von Wandeldarlehen", "url": "https://www.gkkpartners.de/news-archiv/entwarnung-bei-der-besteuerung-von-wandeldarlehen-1788.html", "geprueft": "2026-12-31", "hinweis": "Fachbeitrag über eine Kurzinformation des Finanzministeriums Schleswig-Holstein vom 16.03.2018."}
+    "bfhWandel": {"titel": "BFH, Beschluss vom 13.10.2021, I R 37/18 (Wandelanleihe, § 8b KStG)", "url": "https://www.bundesfinanzhof.de/de/entscheidung/entscheidungen-online/detail/STRE202210031/", "geprueft": "2027-01-02"},
+    "estg6Tausch": {"titel": "§ 6 EStG, Abs. 6 (Tausch)", "url": "https://www.gesetze-im-internet.de/estg/__6.html", "geprueft": "2027-01-02"}
   },
   "werte": {
     "satz": {"wert": 15, "einheit": "Prozent", "text": "Körperschaftsteuer auf das zu versteuernde Einkommen", "quelle": "kstg23", "stelle": "Abs. 1 Nr. 1: bis zum Veranlagungszeitraum 2027. Ab 2028 sinkt der Satz", "geprueft": "2027-01-01", "status": "belegt"},
@@ -33,7 +34,7 @@
     "vorauszahlungMindestJahr": {"wert": 40000, "einheit": "Cent", "text": "Vorauszahlungen werden erst ab diesem Jahresbetrag festgesetzt", "quelle": "estg37", "stelle": "Abs. 5 Satz 1", "geprueft": "2027-01-01", "status": "belegt"},
     "vorauszahlungMindestTermin": {"wert": 10000, "einheit": "Cent", "text": "Vorauszahlungen werden erst ab diesem Betrag je Termin festgesetzt", "quelle": "estg37", "stelle": "Abs. 5 Satz 1", "geprueft": "2027-01-01", "status": "belegt"},
     "safeSteuerfrei": {"wert": null, "einheit": "", "text": "SAFE vor der Wandlung: Ist ein Gewinn wie bei Anteilen zu 95 Prozent frei und ein Verlust nicht abziehbar? Keine amtliche Aussage gefunden. Auffassungen in wissen/README.md", "quelle": "seitz", "stelle": "ganzer Beitrag", "geprueft": "2026-12-31", "status": "offen"},
-    "wandlungSteuerneutral": {"wert": null, "einheit": "", "text": "Wandlung eines Wandeldarlehens ohne Gewinn oder Verlust? Überwiegend ja, für Darlehen im Betriebsvermögen einer GmbH aber nicht höchstrichterlich geklärt. Auffassungen in wissen/README.md", "quelle": "gkk", "stelle": "ganzer Beitrag", "geprueft": "2026-12-31", "status": "offen"}
+    "wandlungSteuerneutral": {"wert": null, "einheit": "", "text": "Wandlung eines Wandeldarlehens ohne Gewinn oder Verlust? Bei Wandelanleihen sieht der BFH Kauf und Aktien als einheitlichen Vorgang, lässt die Besteuerung der Wandlung im Betrieb aber offen. Für einen Vertrag ohne Wertpapier ist keine amtliche Aussage gefunden. Beim Tausch zählt der gemeine Wert der Forderung (§ 6 Abs. 6 Satz 1 EStG). Auffassungen in holding/wissen/README.md", "quelle": "bfhWandel", "stelle": "II. 2. und 3.", "geprueft": "2027-01-02", "status": "offen"}
   },
   "zeilen": {}
 }

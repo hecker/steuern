@@ -47,7 +47,7 @@ Beträge stehen in Anführungszeichen, z. B. `"1234,56"`, Tage als `JJJJ-MM-TT`.
 | `sozialabgaben` | Anteil des Arbeitgebers, schon in den Buchungen `personal` enthalten |
 | `abgrenzungen` | Rechnungen für einen Zeitraum über den 31.12. hinaus: `buchung` (die `id`), `von`, `bis`. Sie müssen im Jahr bezahlt sein (§ 250 HGB). Im Jahr der Gründung auch für kürzere Zeiträume, siehe [`gruendung`](#gruendung) |
 | `rueckstellungen` | `name`, `art` (`personal`, `uebrige`), `vorjahr`, `verbraucht`, `aufgeloest`, `jahresende` |
-| `darlehen` | `name`, `art` (`bank`, `gesellschafter`, `kaution`), `vorjahr`, `jahresende`. Bei `gesellschafter` für die E-Bilanz auch `zinsen`: Zinsen dieses Jahres, schon in den Buchungen enthalten, `"0,00"` bei keinen. Dazu `ueber25Prozent`: `true`, wenn die Person mehr als 25 % der Anteile hält oder einer solchen Person nahesteht. Verzichtet die Person in diesem Jahr, auch [`verzicht`](#verzicht) |
+| `darlehen` | `name`, `art` (`bank`, `gesellschafter`, `kaution`), `vorjahr`, `jahresende`. Bei `gesellschafter` für die E-Bilanz auch `zinsen`: Zinsen dieses Jahres, schon in den Buchungen enthalten, `"0,00"` bei keinen. Dazu `ueber25Prozent`: `true`, wenn die Person mehr als 25 % der Anteile hält oder einer solchen Person nahesteht. Verzichtet die Person in diesem Jahr, auch [`verzicht`](#verzicht) oder [`zinsverzicht`](#zinsverzicht) |
 | `nebenleistungen` | freiwillig, Zinsen und Zuschläge zu Steuern, siehe [unten](#nebenleistungen) |
 | `steuern` | Zahlungen dieses Jahres: `steuer` (`koerperschaftsteuer`, `solidaritaetszuschlag`, `gewerbesteuer`), `fuerJahr`, `betrag` (Erstattung negativ), `datum` |
 | `ausschuettungen` | freiwillig, Ausschüttungen dieses Jahres, siehe [unten](#ausschuettungen) |
@@ -79,6 +79,14 @@ Steht beim Darlehen, nur bei `gesellschafter`. Den Abschnitt liefert `pnpm steue
 | `beleg` | freiwillig |
 
 `bewegungen` ist dann Pflicht, ohne Zahlung `[]`. `jahresende` ist der Rest nach dem Verzicht.
+
+### `zinsverzicht`
+
+Verzichtet ein Gesellschafter auf Zinsen, die schon entstanden sind. Steht beim Darlehen, auch diesen Abschnitt liefert `pnpm steuern darlehenskrise`. Die Felder sind `datum`, `betrag`, `werthaltig`, `kapitalruecklage` und `beleg`, wie beim `verzicht`.
+
+Die erlassenen Zinsen müssen in den Buchungen als offene Ausgabe stehen: `schuldzinsenUebrige` oder `schuldzinsenAnlage` mit `zahlungsdatum` `null`. Das Programm bucht sie von den Verbindlichkeiten (Konto 2200) um: den werthaltigen Teil in die Kapitalrücklage (Konto 2010), den Rest als Ertrag (Konto 4130). Nimm diese Buchung im nächsten Jahr nicht mehr als offen auf.
+
+Auf Zinsen, die noch nicht entstanden sind, gibt es nichts zu buchen.
 
 **Verteilt wird** nach Monaten, wenn der Zeitraum aus ganzen Monaten besteht, sonst nach Tagen.
 

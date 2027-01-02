@@ -86,7 +86,7 @@ Je Bescheid ein Eintrag. Wer zwei Gewerbebetriebe hat, legt für jeden eine eige
 | `andere` | jede andere Art von Einkünften einzeln, z. B. Lohn oder Vermietung. Ein Verlust mit Minus |
 | `betriebe` | je Betrieb der Messbetrag und die zu zahlende Gewerbesteuer aus den Bescheiden, bei einer Gesellschaft dein Anteil laut Feststellungsbescheid |
 
-`gewerblich` und `andere` müssen genau aus dem Steuerbescheid kommen. Steht im Bescheid ein Verlust aus dem Verkauf oder der Aufgabe eines Betriebs oder aus dem Verkauf von GmbH-Anteilen, geht dieser Fall hier nicht.
+`gewerblich` und `andere` müssen genau aus dem Steuerbescheid kommen. Steht im Bescheid ein Verlust aus dem Verkauf oder der Aufgabe eines Betriebs oder aus dem Verkauf von GmbH-Anteilen, geht dieser Fall hier nicht: Die Frage `verkaufOderAufgabe` ist dann `true`, und das Programm bricht ab.
 
 Das Programm rechnet die Steuer jedes Vorjahres nach. Kommt etwas anderes heraus als im Bescheid, bricht es ab: Dann steckt dort etwas, das der Rücktrag mit verändert, z. B. Elterngeld oder eine Abfindung.
 
@@ -111,6 +111,7 @@ Dazu bei `person`:
 
 | Feld | `true`, wenn das zutrifft |
 | --- | --- |
+| `verkaufOderAufgabe` | In einem der Jahre, auch im Verlustjahr, steckt ein Verlust aus dem Verkauf oder der Aufgabe eines Betriebs oder aus dem Verkauf von GmbH-Anteilen, auch aus der Auflösung einer GmbH (§§ 16, 17 EStG). Für ihn gelten eigene Regeln, auch bei der Anrechnung der Gewerbesteuer. |
 | `veranlagungGewechselt` | Ihr habt in den Jahren der Datei geheiratet oder euch getrennt, ein Partner ist gestorben, oder ihr wart nicht in jedem Jahr gleich veranlagt (§ 62d EStDV). |
 | `kapitalImBescheid` | In einem der Jahre stehen Kapitalerträge im Steuerbescheid. Hat die Bank die Steuer einbehalten und stehen sie nicht im Bescheid, ist die Antwort false. |
 | `freibetragOderRiester` | In einem der Vorjahre hat das Finanzamt Kinderfreibeträge oder Riester-Beiträge vom Einkommen abgezogen. |

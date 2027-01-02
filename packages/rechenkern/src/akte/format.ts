@@ -216,7 +216,7 @@ export const GESAMTBILD_NICHT_UNTERSTUETZT: readonly string[] = [
   "Entscheiden, ob deine Einkommensteuererklärung Pflicht ist. Das steht in der Akte, das Programm fragt nur nach, wenn andere Einkünfte dagegen sprechen",
   "Weitere Anlagen zur Einkommensteuer, z. B. für Kinder, Vorsorge oder Riester. Danach fragt der Skill „einkommensteuer“",
   "Einen neuen Betrieb oder eine neue Firma beim Finanzamt anmelden. Das macht der Skill „anmeldung“. Welcher Weg wie viel übrig lässt, vergleicht vorher der Skill „neues-projekt“",
-  "Steuer aus einem Verlust in anderen Jahren, Wechsel vom Einzelunternehmen in eine GmbH, Darlehen, auf die jemand verzichtet oder die ausfallen. Dafür gibt es die Skills „verluste“, „einbringung“ und „darlehenskrise“",
+  "Steuer aus einem Verlust in anderen Jahren, Wechsel vom Einzelunternehmen in eine GmbH, Darlehen, auf die jemand verzichtet oder die ausfallen. Dafür gibt es die Skills „verluste“, „einbringung“, „darlehenskrise“ und für Wandeldarlehen und SAFE „wandeldarlehen“",
   "Anlagen für das Ausland, Meldungen für andere Länder (OSS) und für Bauleistungen",
   "Zahlungen zwischen dir und deinen Firmen, die weder in den Akten stehen noch in den Büchern mit Namen genannt sind",
   "Prüfen, ob deine Gründe unter „erklaerungen“ stimmen. Das Programm prüft nur, ob die Beträge aufgehen",

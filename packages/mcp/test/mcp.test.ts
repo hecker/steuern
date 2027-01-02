@@ -150,6 +150,7 @@ test("Gleiche Zahlen wie im Terminal", async () => {
     ["schenkung", { datei: "schenkung-immobilie-2027.json" }],
     ["darlehen", { datei: "darlehen-2026.json", jahr: "2026" }],
     ["darlehenskrise", { datei: "darlehenskrise-verzicht-2026.json" }],
+    ["wandeldarlehen", { datei: "wandeldarlehen-2026.json" }],
     ["schenkung", { datei: "erbfall-ehepartner-2025.json" }],
     ["schenkung", { datei: "erbfall-firmenanteil-2025.json" }],
     ["auskunft", { datei: "auskunft-2027.json" }],

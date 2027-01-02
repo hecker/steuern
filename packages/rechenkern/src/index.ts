@@ -191,6 +191,8 @@ export { type Privatweg } from "./ausschuettung/privat.ts";
 export { type Ausschuettungsergebnis, type Gesellschaftersteuer, type KapitalertragsteuerAnmeldung, berechneAusschuettung, kapitalertragsteuern } from "./ausschuettung/ausschuettung.ts";
 export { FINANZIERUNG_AUSSCHLUESSE, FINANZIERUNG_FORMAT, FINANZIERUNG_NICHT_UNTERSTUETZT, type Finanzierungsausschluss } from "./finanzierungsvergleich/format.ts";
 export { type Elternzinsen, type Finanzierungsvergleich, type Finanzierungsweg, type Geschenk, type Holdingwirkung, berechneFinanzierungsvergleich } from "./finanzierungsvergleich/finanzierungsvergleich.ts";
+export * from "./wandeldarlehen/format.ts";
+export { type Wandelergebnis, type Wandelposten, type Wandelsicht, type Wandelteil, berechneWandeldarlehen } from "./wandeldarlehen/wandeldarlehen.ts";
 export * from "./darlehenskrise/format.ts";
 export { type Besserungsfolge, type Firmenfolge, type Geberfolge, type Krisenergebnis, type Krisenposten, berechneDarlehenskrise } from "./darlehenskrise/darlehenskrise.ts";
 export { DARLEHENSFAELLE, DARLEHENSFORMAT, DARLEHENSVERTRAG_AUSSCHLUESSE, DARLEHEN_NICHT_UNTERSTUETZT, type DarlehenAusschluss, type Darlehensdatei, type Darlehensfall } from "./darlehen/format.ts";

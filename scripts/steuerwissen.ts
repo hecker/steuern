@@ -301,6 +301,7 @@ ${auftrag(wurzel)}
 - [Schenkungsdatei](${REPO}/docs/schenkungsdatei.md): Format der Eingabedatei für Schenkung- und Erbschaftsteuer
 - [Darlehensdatei](${REPO}/docs/darlehensdatei.md): Format der Eingabedatei für Darlehen in der Familie und mit der eigenen GmbH
 - [Krisendatei](${REPO}/docs/darlehenskrisedatei.md): Format der Eingabedatei für Verzicht, Rangrücktritt und Ausfall bei Darlehen an die eigene GmbH oder UG
+- [Wandeldarlehensdatei](${REPO}/docs/wandeldarlehensdatei.md): Format der Eingabedatei für Umwandlung, Verkauf und Ausfall von Wandeldarlehen und SAFE, aus Sicht des Geldgebers
 - [Lohndatei](${REPO}/docs/lohndatei.md): Format der Eingabedatei für die Vorbereitung einer Anstellung oder eines Geschäftsführergehalts
 - [Lohnsteuerdatei](${REPO}/docs/lohnsteuerdatei.md): Format der Eingabedatei für die Lohnsteuer-Anmeldung
 - [Auskunftsdatei](${REPO}/docs/auskunftsdatei.md): Format der Eingabedatei für einen Antrag auf verbindliche Auskunft

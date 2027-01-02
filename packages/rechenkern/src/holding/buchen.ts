@@ -2,7 +2,7 @@ import { type Tag, spaeterer, tag, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
 import { type Depotergebnis, rechneDepot } from "./depot/rechnen.ts";
-import { type Darlehen, HOLDING_NEBENLEISTUNGEN, type Holding, type HoldingVorgang, KOSTENARTEN } from "./format.ts";
+import { type Darlehen, EIN_PROZENT, HOLDING_NEBENLEISTUNGEN, type Holding, type HoldingVorgang, KOSTENARTEN } from "./format.ts";
 import { EINLAGENFORDERUNG, NICHT_EINGEFORDERT, bucheEinlagen, pruefeDeckung } from "./einlagen.ts";
 import { gewerbesteuerBeginn, vorGewerbesteuer } from "./gruendung.ts";
 import { Journal, PROGRAMM, einlagenkonto, falscheSeite, kontenplan } from "./konten.ts";
@@ -67,6 +67,8 @@ export interface Merkposten {
   /** Der Teil davon, der Zinsen sind */
   zinsenVorGewerbesteuer: Cent;
   depot: Depotergebnis | null;
+  /** `kosten`: Darlehen und gewandelte Zinsen, die zu Anschaffungskosten wurden */
+  wandlungen: { darlehen: string; safe: boolean; kosten: Cent; wert: Cent | null }[];
   hinweise: string[];
 }
 
@@ -91,6 +93,8 @@ interface Darlehenslauf {
   zinsenOffen: Cent;
   /** Gewandelt, erlassen oder ausgefallen */
   beendet: boolean;
+  /** Zeiten ohne Zinsen nach einem Verzicht vor der Entstehung */
+  pausen: { von: Tag; bis: Tag | null }[];
 }
 
 /** Das Formular kann den Soli anders runden, deshalb sind je Ausschüttung wenige Cent Unterschied erlaubt. */
@@ -128,7 +132,7 @@ export class Buchhalter {
     this.beteiligungskonto = new Map(h.beteiligungen.map((b) => [b.name, b.konto]));
     for (const d of h.darlehen) {
       const kapital = this.journal.saldo(d.konto);
-      this.darlehen.set(d.name, { daten: d, kapital, aenderungen: [{ nach: tag(h.jahr - 1, 12, 31), betrag: kapital }], zinsenOffen: d.zinsenJahresbeginn, beendet: false });
+      this.darlehen.set(d.name, { daten: d, kapital, aenderungen: [{ nach: tag(h.jahr - 1, 12, 31), betrag: kapital }], zinsenOffen: d.zinsenJahresbeginn, beendet: false, pausen: [] });
     }
     const vorjahr = (s: keyof typeof VORJAHRESKONTEN): Cent => {
       const { forderung, rueckstellung } = VORJAHRESKONTEN[s];
@@ -148,7 +152,7 @@ export class Buchhalter {
       + summe((h.depot?.wertpapiere ?? []).map(({ anfang: a }) => (a ? a.steuerwert - a.handelswert + a.vorabpauschalen : 0)));
     const leer = (): Guthaben => ({ einbehalten: 0, vorausgezahlt: 0 });
     this.merk = {
-      dividenden: [], verkaeufe: [], einlagekonto: h.vorjahr.einlagekonto, ausEinlagekonto: 0, kostenVorGewerbesteuer: 0, ganzVorGewerbesteuer: [], kostenAbGewerbesteuer: [], zinsenVorGewerbesteuer: 0, depot: null, hinweise: [],
+      dividenden: [], verkaeufe: [], einlagekonto: h.vorjahr.einlagekonto, ausEinlagekonto: 0, kostenVorGewerbesteuer: 0, ganzVorGewerbesteuer: [], kostenAbGewerbesteuer: [], zinsenVorGewerbesteuer: 0, depot: null, wandlungen: [], hinweise: [],
       steuernVorjahre: { koerperschaftsteuer: 0, solidaritaetszuschlag: 0, gewerbesteuer: 0 }, umsatzsteuer: [],
       abgrenzungen: [], abgrenzungNurHandelsbilanz: h.vorjahr.abgrenzungNurHandelsbilanz,
       guthaben: { koerperschaftsteuer: leer(), solidaritaetszuschlag: leer(), gewerbesteuer: leer() },
@@ -288,6 +292,12 @@ export class Buchhalter {
         return this.wandlung(v);
       case "darlehen-verlust":
         return this.darlehensverlust(v);
+      case "zinsverzicht":
+        return this.zinsverzicht(v);
+      case "darlehen-verkauf":
+        return this.darlehensverkauf(v);
+      case "zinspause":
+        return this.zinspause(v);
       case "bankzinsen":
         this.ertragMitSteuerabzug(v, "3310");
         return;
@@ -422,7 +432,7 @@ export class Buchhalter {
       l.zinsenOffen -= v.betrag;
       return this.journal.buche(v.datum, vomGesellschafter ? offen : "1500", vomGesellschafter ? "1500" : offen, v.betrag, v.text);
     }
-    if (l.beendet) this.brich(v, "Das Darlehen ist schon gewandelt oder ausgebucht.");
+    if (l.beendet) this.brich(v, "Das Darlehen ist schon gewandelt, verkauft oder ausgebucht.");
     if (v.art === "darlehen-auszahlung") {
       l.kapital += v.betrag;
       l.aenderungen.push({ nach: vortag(v.datum), betrag: v.betrag });
@@ -436,7 +446,7 @@ export class Buchhalter {
   }
 
   private bucheZinsen(l: Darlehenslauf, bis: Tag, datum: Tag, abschluss = false): void {
-    const betrag = zinsen(l.daten, l.aenderungen, this.h.jahr, bis);
+    const betrag = this.zinsenSeitJahresbeginn(l, bis);
     const { offen, erfolg, vomGesellschafter } = zinskonten(l.daten);
     l.zinsenOffen += betrag;
     this.journal.buche(datum, vomGesellschafter ? erfolg : offen, vomGesellschafter ? offen : erfolg, betrag, `Zinsen ${this.h.jahr}, ${l.daten.name}`, abschluss);
@@ -449,6 +459,7 @@ export class Buchhalter {
     const konto = this.konto(v.beteiligung);
     this.bucheZinsen(l, l.daten.letzterTagZaehlt ? v.datum : vortag(v.datum), v.datum);
     this.journal.buche(v.datum, konto, l.daten.konto, l.kapital, v.text);
+    this.merk.wandlungen.push({ darlehen: v.darlehen, safe: l.daten.art === "safe", kosten: l.kapital + (v.zinsen === "gewandelt" ? l.zinsenOffen : 0), wert: v.wertDerForderung });
     if (v.zinsen === "gewandelt") {
       if (l.zinsenOffen < 0) this.brich(v, `Es wurden ${alsText(-l.zinsenOffen)} mehr Zinsen gezahlt als berechnet.`);
       this.journal.buche(v.datum, konto, "1200", l.zinsenOffen, `${v.text}, Zinsen`);
@@ -462,26 +473,81 @@ export class Buchhalter {
   private darlehensverlust(v: Vorgang<"darlehen-verlust">): void {
     const l = this.lauf(v.darlehen);
     const j = this.journal;
-    if (l.daten.art !== "darlehen") this.brich(v, "Verzicht und Ausfall werden nur bei Darlehen der Art „darlehen“ unterstützt, nicht bei Wandeldarlehen, SAFE und Darlehen mit Gesellschaftern.");
+    if (l.daten.art.includes("gesellschafter")) this.brich(v, "Verzicht und Ausfall werden nur bei Geld unterstützt, das die Holding einer Firma gegeben hat, nicht bei Darlehen mit ihren Gesellschaftern.");
     if (l.beendet || v.betrag > l.kapital) this.brich(v, `Offen sind nur noch ${alsText(l.kapital)}.`);
     const ganz = v.betrag === l.kapital;
     if (v.anlass === "ausfall" && !ganz) this.brich(v, `Ein Ausfall muss den ganzen Rest von ${alsText(l.kapital)} treffen. Ist nur ein Teil gefährdet, wird das nicht unterstützt.`);
-    if (v.werthaltig > 0 && j.saldo(this.konto(v.beteiligung)) === 0) this.brich(v, `An diesem Tag hatte die Holding laut Datei keine Anteile an „${v.beteiligung}“.`);
+    const beteiligung = v.beteiligung === null ? "" : this.konto(v.beteiligung);
+    if (v.werthaltig > 0 && j.saldo(beteiligung) === 0) this.brich(v, `An diesem Tag hatte die Holding laut Datei keine Anteile an „${v.beteiligung}“.`);
     const konto = v.gegenbeweis === null ? "4207" : v.gegenbeweis ? "4206" : "4205";
     const bis = l.daten.letzterTagZaehlt ? v.datum : vortag(v.datum);
-    if (v.werthaltig > 0) j.buche(v.datum, this.konto(v.beteiligung), l.daten.konto, v.werthaltig, `${v.text}, werthaltiger Teil`);
+    if (v.werthaltig > 0) j.buche(v.datum, beteiligung, l.daten.konto, v.werthaltig, `${v.text}, werthaltiger Teil`);
     j.buche(v.datum, konto, l.daten.konto, v.betrag - v.werthaltig, v.text);
     if (ganz) {
       this.bucheZinsen(l, bis, v.datum);
       if (l.zinsenOffen < 0) this.brich(v, `Es wurden ${alsText(-l.zinsenOffen)} mehr Zinsen gezahlt als berechnet.`);
       if (l.zinsenOffen > 0) {
-        if (v.anlass === "verzicht" || v.gegenbeweis !== null) this.brich(v, `Bis zu diesem Tag sind ${alsText(l.zinsenOffen)} Zinsen offen. Ein Verzicht auf Zinsen und ausgefallene Zinsen bei mehr als 25 % Beteiligung werden nicht unterstützt. Bitte an eine Steuerberatung wenden.`);
+        if (v.anlass === "verzicht" || v.gegenbeweis !== null) this.brich(v, `Bis zu diesem Tag sind ${alsText(l.zinsenOffen)} Zinsen offen. ${v.anlass === "verzicht" ? "Hat die Holding auch darauf verzichtet, rechne das mit „darlehenskrise“ und trag vorher den Vorgang „zinsverzicht“ ein. Sonst" : "Ausgefallene Zinsen bei mehr als 25 % Beteiligung werden nicht unterstützt. Bitte"} an eine Steuerberatung wenden.`);
         j.buche(v.datum, "4150", "1200", l.zinsenOffen, `${v.text}, offene Zinsen`);
         l.zinsenOffen = 0;
       }
       l.beendet = true;
     } else l.aenderungen.push({ nach: bis, betrag: -v.betrag });
     l.kapital -= v.betrag;
+  }
+
+  /** Die Zinsen selbst bucht weiter `bucheZinsen`, hier geht nur die Forderung weg. */
+  private zinsverzicht(v: Vorgang<"zinsverzicht">): void {
+    const l = this.lauf(v.darlehen);
+    if (l.daten.art !== "darlehen") this.brich(v, "Ein Verzicht auf Zinsen wird nur bei Darlehen der Art „darlehen“ unterstützt.");
+    if (l.beendet) this.brich(v, "Das Darlehen ist schon ausgebucht. Der Verzicht auf die Zinsen muss davor stehen.");
+    const offen = l.zinsenOffen + this.zinsenSeitJahresbeginn(l, l.daten.letzterTagZaehlt ? v.datum : vortag(v.datum));
+    if (v.betrag > offen) this.brich(v, `An diesem Tag sind nur ${alsText(Math.max(offen, 0))} Zinsen offen.`);
+    const konto = this.konto(v.beteiligung);
+    if (v.werthaltig > 0 && this.journal.saldo(konto) === 0) this.brich(v, `An diesem Tag hatte die Holding laut Datei keine Anteile an „${v.beteiligung}“.`);
+    this.journal.buche(v.datum, konto, "1200", v.werthaltig, `${v.text}, werthaltiger Teil`);
+    this.journal.buche(v.datum, "4150", "1200", v.betrag - v.werthaltig, v.text);
+    l.zinsenOffen -= v.betrag;
+  }
+
+  /** Der Gewinn ist voll steuerpflichtig: § 8b Abs. 2 KStG gilt nur für Anteile. */
+  private darlehensverkauf(v: Vorgang<"darlehen-verkauf">): void {
+    const l = this.lauf(v.darlehen);
+    const j = this.journal;
+    if (l.daten.art !== "darlehen" && l.daten.art !== "wandeldarlehen") this.brich(v, "Verkauft werden kann hier nur ein Darlehen oder Wandeldarlehen an eine Firma. Beim SAFE ist offen, wie der Verkauf zählt.");
+    if (l.beendet || l.kapital === 0) this.brich(v, "Es ist kein Betrag offen, der verkauft werden könnte.");
+    this.bucheZinsen(l, l.daten.letzterTagZaehlt ? v.datum : vortag(v.datum), v.datum);
+    if (l.zinsenOffen < 0) this.brich(v, `Es wurden ${alsText(-l.zinsenOffen)} mehr Zinsen gezahlt als berechnet.`);
+    const gewinn = v.preis - v.kosten >= l.kapital + l.zinsenOffen;
+    if (!gewinn && (v.nahestehend || v.hoechsterAnteil > ladeWissen("darlehenskrise", this.h.jahr).wert("abzugsverbot") * EIN_PROZENT)) {
+      this.brich(v, "Ein Verlust aus dem Verkauf bei mehr als 25 % Anteil oder mit einer nahestehenden Person ist meist nicht abziehbar (§ 8b Abs. 3 Satz 4 bis 7 KStG). Das wird nicht unterstützt. Bitte an eine Steuerberatung wenden.");
+    }
+    const ergebnis = gewinn ? "3105" : "4015";
+    let rest = v.preis;
+    for (const [konto, betrag, was] of [[l.daten.konto, l.kapital, "Darlehen"], ["1200", l.zinsenOffen, "Zinsen"]] as const) {
+      const gedeckt = Math.min(rest, betrag);
+      rest -= gedeckt;
+      j.buche(v.datum, "1500", konto, gedeckt, `${v.text}, ${was}`);
+      j.buche(v.datum, ergebnis, konto, betrag - gedeckt, `${v.text}, Verlust`);
+    }
+    j.buche(v.datum, "1500", ergebnis, rest, `${v.text}, Gewinn`);
+    j.buche(v.datum, ergebnis, "1500", v.kosten, `${v.text}, Kosten`);
+    l.kapital = 0;
+    l.zinsenOffen = 0;
+    l.beendet = true;
+  }
+
+  private zinspause(v: Vorgang<"zinspause">): void {
+    const l = this.lauf(v.darlehen);
+    if (l.daten.art !== "darlehen") this.brich(v, "Ein Verzicht auf Zinsen wird nur bei Darlehen der Art „darlehen“ unterstützt.");
+    if (l.pausen.some((p) => (p.bis === null || p.bis >= v.von) && (v.bis === null || v.bis >= p.von))) this.brich(v, "Für diese Tage gibt es schon einen Verzicht auf Zinsen.");
+    l.pausen.push({ von: v.von, bis: v.bis });
+  }
+
+  /** Zinsen bis `bis`, ohne die Zeiten, für die sie vorher erlassen wurden */
+  private zinsenSeitJahresbeginn(l: Darlehenslauf, bis: Tag): Cent {
+    const bisTag = (t: Tag): Cent => zinsen(l.daten, l.aenderungen, this.h.jahr, t);
+    return bisTag(bis) - summe(l.pausen.filter((p) => p.von <= bis).map((p) => bisTag(p.bis === null || p.bis > bis ? bis : p.bis) - bisTag(vortag(p.von))));
   }
 
   private ausschuettung(v: Vorgang<"ausschuettung">): void {

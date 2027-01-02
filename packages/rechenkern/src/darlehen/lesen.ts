@@ -2,6 +2,8 @@ import { leseJson } from "../buchungen/json.ts";
 import { istObjekt } from "../buchungen/lesen.ts";
 import { type Tag, monatsende, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
+import { alsText } from "../gemeinsam/geld.ts";
+import { leseVerzicht } from "../gmbh/lesen.ts";
 import { ZINSMETHODEN } from "../holding/format.ts";
 import { HoldingLeser } from "../holding/lesen.ts";
 import {
@@ -80,8 +82,19 @@ export function leseDarlehensdatei(inhalt: string, heute: Tag): Darlehensdatei {
       return wert;
     }, "Trag den Zins ein, den ein Fremder verlangt hätte, mit Beleg, sonst null."),
     nehmerZiehtZinsenAb: l.antwort("nehmerZiehtZinsenAb"),
+    verzicht: l.hat("verzicht") && l.roh("verzicht") !== null ? leseVerzicht(l.abschnitt("verzicht"), null) : null,
     beherrschung: null,
   };
+  if (datei.verzicht) {
+    const { datum, betrag } = datei.verzicht;
+    if (fall !== "an-gesellschaft" || gesellschaft?.person !== "gesellschafter") l.melde("„verzicht“ geht nur, wenn ein Gesellschafter auf das Darlehen an seine Gesellschaft verzichtet.");
+    if (datei.zahlungen === null) l.melde("Mit „verzicht“ müssen unter „zahlungen“ die echten Zahlungen stehen, [] wenn nichts gezahlt wurde.");
+    if (datum > heute) l.melde("„verzicht“ liegt in der Zukunft. Trag ihn erst ein, wenn er unterschrieben ist. Was er bedeuten würde, zeigt der Befehl „darlehenskrise“.");
+    const offen = datei.auszahlungen.filter((a) => a.datum <= datum).reduce((s, a) => s + a.betrag, 0) - (datei.zahlungen ?? []).filter((z) => z.datum <= datum).reduce((s, z) => s + z.tilgung, 0);
+    if (betrag > offen) l.melde(`„verzicht“: Am ${tagAlsText(datum)} sind nur noch ${alsText(Math.max(offen, 0))} offen.`);
+    else if (betrag < offen && datei.rueckzahlung.art !== "endfaellig") l.melde("„verzicht“ betrifft nur einen Teil des Darlehens, und es gibt Tilgung oder Raten. Wie sie danach weitergehen, steht im Vertrag. Das wird nicht unterstützt.");
+    if (datei.auszahlungen.some((a) => a.datum > datum)) l.melde("Nach dem Verzicht wurde noch Geld ausgezahlt. Das ist ein neues Darlehen und gehört in eine eigene Datei.");
+  }
   if ((familie && datei.nehmerZiehtZinsenAb) || (fall === "an-gesellschaft" && gesellschaft?.person === "nahestehende-person")) datei.beherrschung = l.auswahl("beherrschung", BEHERRSCHUNG);
   else if (l.hat("beherrschung") && l.roh("beherrschung") !== null) l.auswahl("beherrschung", BEHERRSCHUNG);
 

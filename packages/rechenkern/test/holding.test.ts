@@ -170,7 +170,7 @@ test("SAFE und Wandlung nur mit gewählter Annahme, die im Ergebnis steht", () =
   anteil.annahmen.safe = "wie-anteil";
   anteil.vorgaenge.find((v: Datei) => v.art === "wandlung").mitAbschlag = true;
   const [wandlung, safe] = rechne(anteil).annahmen;
-  assert.match(wandlung?.text ?? "", /nicht abschließend[\s\S]*Abschlag/);
+  assert.match(wandlung?.text ?? "", /amtlich nicht geklärt[\s\S]*§ 6 Abs\. 6 EStG[\s\S]*Abschlag/);
   assert.equal(safe?.gewaehlt, "wie-anteil");
   assert.deepEqual(rechne(anteil).koerperschaftsteuer, rechne(beispiel()).koerperschaftsteuer);
   assert.deepEqual(rechne(leer()).annahmen, []);

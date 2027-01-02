@@ -1,6 +1,6 @@
 ---
 name: darlehenskrise
-description: Darlehen an eine GmbH oder UG in der Krise einordnen. Folgen von Verzicht, Rangrücktritt und Ausfall für die Gesellschaft und den Geldgeber rechnen, privat oder Holding, mit Werten für den Jahresabschluss. Verwenden bei „Forderungsverzicht“, „auf Darlehen verzichten“, „Rangrücktritt“, „Besserungsschein“, „Darlehen ausgefallen“, „GmbH kann Darlehen nicht zurückzahlen“, „Darlehensverlust“, „§ 17 Abs. 2a“.
+description: Darlehen an eine GmbH oder UG in der Krise einordnen. Folgen von Verzicht, auch auf Zinsen, Rangrücktritt und Ausfall für die Gesellschaft und den Geldgeber rechnen, privat oder Holding, mit Werten für den Jahresabschluss. Verwenden bei „Forderungsverzicht“, „auf Darlehen verzichten“, „auf Zinsen verzichten“, „Rangrücktritt“, „Besserungsschein“, „Darlehen ausgefallen“, „GmbH kann Darlehen nicht zurückzahlen“, „Darlehensverlust“, „§ 17 Abs. 2a“.
 ---
 
 # Darlehen in der Krise: Verzicht, Rangrücktritt, Ausfall
@@ -31,11 +31,12 @@ Will jemand nur ausprobieren, nimm `beispiel/darlehenskrise-verzicht-2026.json` 
 
 ## 1. Fragen
 
-- Was ist passiert oder geplant: ein Verzicht, ein Rangrücktritt (andere Gläubiger gehen vor), oder ist das Geld verloren?
+- Was ist passiert oder geplant: ein Verzicht, ein Verzicht auf Zinsen, ein Rangrücktritt (andere Gläubiger gehen vor), oder ist das Geld verloren? Kann das Geld zu Anteilen werden (Wandeldarlehen, SAFE), nimm `.agents/skills/wandeldarlehen/SKILL.md`.
 - Wer hat das Geld geliehen: ein Gesellschafter selbst, jemand, der ihm nahesteht, oder eine Holding? Wie hoch war der höchste Anteil?
 - **Anteile über andere Firmen:** Hält oder hielt die Person auch Anteile über eine andere Firma, z. B. die eigene Holding? Frag das immer. Bei einer Holding zählen direkte Anteile und Anteile über andere Firmen zusammen.
 - Wann wurde ausgezahlt, was ist noch offen, um welchen Teil geht es?
 - **Verzicht:** Ist er schon geschehen, lass dir den Beleg zeigen: Wann wurde er unterschrieben? Steht er in den Abschlüssen seitdem? Was war das Darlehen an diesem Tag noch wert, und woher kommt diese Zahl? Geht dieser Teil in die Kapitalrücklage? Gibt es einen Besserungsschein (die Schuld lebt wieder auf, wenn es der Firma besser geht)?
+- **Verzicht auf Zinsen:** Für welche Zeit, und wann wurde er unterschrieben? Zinsen davor und danach brauchen zwei Dateien, auch Darlehen und Zinsen zusammen. Was waren die schon entstandenen Zinsen noch wert? Hält die Person mehr als die Hälfte der Anteile, frag, ob sie die Zinsen schon versteuert hat.
 - **Rangrücktritt:** Lass dir den Text zeigen. Woraus muss die Firma zurückzahlen? Steht es nicht klar da, nimm `unklar`.
 - **Ausfall:** Woran sieht man, dass nichts mehr kommt? Lass dir das Schreiben vom Gericht oder Insolvenzverwalter zeigen.
 - **Gesellschafter ab 1 %:** Wann begann die Krise, was war das Darlehen damals noch wert, und war vorher etwas dazu vereinbart? Im Zweifel `unklar`.

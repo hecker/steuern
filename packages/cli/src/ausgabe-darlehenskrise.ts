@@ -31,7 +31,7 @@ export function darlehenskriseText(e: Krisenergebnis): string {
   return [
     "!!! ZUERST LESEN: DROHT EINE INSOLVENZ? !!!", "", ...e.insolvenz.map((z) => `!!! ${z}`), "",
     `${KRISENEREIGNISSE[e.ereignis]}${e.geplant ? " (geplant)" : ""} am ${tagAlsText(e.datum)}: ${e.darlehen}, ${e.gesellschaft}`,
-    `Es geht um ${alsText(e.betragCent)}.`,
+    e.betragCent === 0 ? "Es geht um Zinsen, die noch nicht entstanden sind." : `Es geht um ${alsText(e.betragCent)}.`,
     ...firma(e), ...geber(e), ...besserung(e),
     "", "Jahresabschluss", e.uebernahmeText, ...(e.uebernahme ? [JSON.stringify(e.uebernahme.werte)] : []),
     ...liste("Offen:", e.offeneRechtsfragen),

@@ -366,14 +366,23 @@ export function pruefeKapital({ jahr, rechtsform, eigenkapital, stammkapital, ni
   return [];
 }
 
-function erklaereAnnahmen(h: Holding): Annahme[] {
+/** Was anders wäre, wenn die Wandlung ein Tausch ist (§ 6 Abs. 6 EStG) */
+function andereAnsicht({ darlehen, safe, kosten, wert }: Merkposten["wandlungen"][number]): string {
+  if (wert === null) return `„${darlehen}“: Wie viel Gewinn das wäre, steht hier nicht, weil „wertDerForderung“ fehlt.`;
+  const gewinn = wert - kosten;
+  if (gewinn === 0) return `„${darlehen}“: Die Forderung war genauso viel wert wie gebucht. Dann entsteht auch danach kein Gewinn.`;
+  if (gewinn < 0) return `„${darlehen}“: Das wären ${alsText(-gewinn)} Verlust. Ob er die Steuer mindert, ist offen.`;
+  const steuer = safe ? "Ist der SAFE eine Forderung, wäre er voll zu versteuern, ist er wie ein Anteil, blieben 95 % frei (§ 8b Abs. 2 und 3 KStG)." : "Er wäre voll zu versteuern, weil § 8b Abs. 2 KStG nur Gewinne aus Anteilen freistellt.";
+  return `„${darlehen}“: Das wären ${alsText(gewinn)} mehr Gewinn in diesem Jahr. ${steuer} Die Anteile kosten steuerlich dann ${alsText(wert)} statt ${alsText(kosten)}, und ein späterer Verkaufsgewinn ist um ${alsText(gewinn)} kleiner.`;
+}
+
+function erklaereAnnahmen(h: Holding, wandlungen: Merkposten["wandlungen"]): Annahme[] {
   const annahmen: Annahme[] = [];
-  const gewandelt = h.vorgaenge.filter((v) => v.art === "wandlung");
-  if (gewandelt.length > 0) {
-    const abschlag = gewandelt.some((v) => v.mitAbschlag) ? " Gewandelt wurde mit Abschlag: Nach der Gegenansicht wäre der Wertvorteil steuerpflichtiger Gewinn. Bitte vor der Abgabe klären." : "";
+  if (wandlungen.length > 0) {
+    const abschlag = h.vorgaenge.some((v) => v.art === "wandlung" && v.mitAbschlag) ? " Gewandelt wurde mit Abschlag. Dieser Vorteil gehört nach der anderen Ansicht zum Gewinn." : "";
     annahmen.push({
       thema: "Wandlung", gewaehlt: "ohne-gewinn",
-      text: `Darlehen und gewandelte Zinsen werden zu Anschaffungskosten der Anteile, ohne Gewinn. Das ist die überwiegende, aber nicht abschließend geklärte Sicht.${abschlag}`,
+      text: `Darlehen und gewandelte Zinsen werden zu Anschaffungskosten der Anteile, ohne Gewinn (§ 255 Abs. 1 HGB). Ob das auch für die Steuer gilt, ist amtlich nicht geklärt. Die andere Ansicht: Die Wandlung ist ein Tausch, und es zählt der Wert der Forderung an diesem Tag (§ 6 Abs. 6 EStG). ${wandlungen.map(andereAnsicht).join(" ")}${abschlag} Bitte vor der Abgabe klären.`,
     });
   }
   if (h.annahmen.safe !== null && h.darlehen.some((d) => d.art === "safe")) {
@@ -463,6 +472,8 @@ function sammleHinweise(h: Holding, a: { kst: Koerperschaftsteuer; gewst: Gewerb
   if (a.merk.abgrenzungNurHandelsbilanz > 0 || a.kst.andereAbgrenzung !== 0) {
     hinweise.push("Handelsbilanz und Steuer weichen bei der Abgrenzung voneinander ab. Der Unterschied gehört in die Überleitungsrechnung zur E-Bilanz oder in eine eigene Steuerbilanz (§ 60 Abs. 2 EStDV). Latente Steuern nach § 274 HGB muss eine kleine Gesellschaft dafür nicht ansetzen (§ 274a Nr. 4 HGB).");
   }
+  const pausen = h.vorgaenge.filter((v) => v.art === "zinspause").filter((v) => v.bis === null || v.bis > tag(h.jahr, 12, 31));
+  if (pausen.length > 0) hinweise.push(`Der Verzicht auf künftige Zinsen für ${pausen.map((v) => `„${v.darlehen}“`).join(", ")} gilt über das Jahresende hinaus. Trag ihn ${h.jahr + 1} wieder als „zinspause“ ab dem 1. Januar ein, sonst rechnet das Programm dort wieder Zinsen.`);
   if (h.vorgaenge.some((v) => v.art === "darlehen-verlust")) hinweise.push("Darlehensverlust: Über 25 % Beteiligung, auch früher, mindert er die Steuer nur, wenn du nachweist, dass ein Fremder das Darlehen auch so gegeben oder noch nicht zurückverlangt hätte (§ 8b Abs. 3 Satz 4 bis 7 KStG). Prüf auch, ob die Beteiligung selbst noch so viel wert ist.");
   hinweise.push("Zieht ein Gesellschafter oder die Geschäftsführung ins Ausland? Prüf die Steuer vor dem Umzug mit dem Befehl „wegzug“ (§ 6 AStG, § 12 KStG).");
   if (mehrere) {
@@ -550,7 +561,7 @@ export function berechneHolding(h: Holding): Holdingabschluss {
     art: "holding",
     firma: h.gesellschaft.name,
     gruendung: g && { beginn: g.vertrag, eintragung: g.eintragung, gewerbesteuerBeginn: gewerbesteuerBeginn(g), eroeffnungsbilanz: eroeffnungsbilanz(g), gruendungskostenCent: gruendungskosten?.summeCent ?? 0 },
-    annahmen: erklaereAnnahmen(h),
+    annahmen: erklaereAnnahmen(h, merk.wandlungen),
     ...abschluss,
     guv: guv.filter((p) => p.betragCent !== 0),
     einstellungRuecklageCent: ruecklage,

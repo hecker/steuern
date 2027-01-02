@@ -22,6 +22,7 @@ import { WECHSEL_AUSSCHLUESSE } from "./beteiligungswechsel/format.ts";
 import { JAHR_AUSSCHLUESSE } from "./buchungen/format.ts";
 import { DARLEHENSVERTRAG_AUSSCHLUESSE } from "./darlehen/format.ts";
 import { DARLEHENSKRISE_AUSSCHLUESSE } from "./darlehenskrise/format.ts";
+import { WANDELDARLEHEN_AUSSCHLUESSE } from "./wandeldarlehen/format.ts";
 import { EIGENHEIM_AUSSCHLUESSE } from "./denkmal/format.ts";
 import { EST_AUSSCHLUESSE, PARTEISPENDEN_AUSSCHLUESSE } from "./einkommensteuer/format.ts";
 import { ERBFALL_AUSSCHLUESSE } from "./erbfall/format.ts";
@@ -94,6 +95,7 @@ export const AUSSCHLUSSFRAGEN: Readonly<Record<string, readonly Fragentabelle[]>
   darlehensdatei: [immer(DARLEHENSVERTRAG_AUSSCHLUESSE)],
   einbringungsdatei: [immer(EINBRINGUNG_AUSSCHLUESSE)],
   darlehenskrisedatei: [immer(DARLEHENSKRISE_AUSSCHLUESSE)],
+  wandeldarlehensdatei: [immer(WANDELDARLEHEN_AUSSCHLUESSE)],
   einkommensteuerdatei: [immer(EST_AUSSCHLUESSE), nur("Im Abschnitt `parteispenden`, nur bei Zahlungen an Parteien oder Wählervereinigungen", PARTEISPENDEN_AUSSCHLUESSE), nur("Je Haus unter `denkmal`", EIGENHEIM_AUSSCHLUESSE)],
   erbfalldatei: [immer(ERBFALL_AUSSCHLUESSE)],
   ferienwohnungsvergleichsdatei: [immer(FEWO_VERGLEICH_AUSSCHLUESSE), nur("Unter `kuerzung`. Ein `true` bricht hier nicht ab, es heißt: keine erweiterte Kürzung", KUERZUNG_FRAGEN)],

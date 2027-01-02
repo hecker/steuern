@@ -48,7 +48,8 @@
 | **Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer, 25 % Steuer und Kirchensteuer, Anlage KAP-INV für Fonds und ETFs im ausländischen Depot** | Privatpersonen mit und ohne Kirchensteuer, mit Konten oder Depots im In- und Ausland | 2025, 2026 |
 | **Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel, Immobilien, Nießbrauch, GmbH-Anteil, Hausrat, Pflege, Zugewinnausgleich, Hinterbliebenenrente, Steuer im Ausland und Anzeige an das Finanzamt** | Privatpersonen, die Geld, Wertpapiere, Gegenstände, eine Immobilie oder einen Anteil an einer GmbH oder UG geschenkt bekommen oder erben | 2025, 2026, 2027 |
 | **Darlehen in der Familie und zwischen GmbH oder UG und Gesellschafter: Tilgungsplan, Zinsen, Steuer und Fremdvergleich** | Privatpersonen, die einander Geld leihen, und Gesellschafter einer GmbH oder UG | 2025, 2026, 2027 |
-| **Darlehen an die eigene GmbH oder UG in der Krise: Verzicht, Rangrücktritt und Ausfall, Folgen für Firma und Geldgeber** | Gesellschafter, Familie oder Holding, die einer GmbH oder UG Geld geliehen haben. Das Jahr meint den Tag von Verzicht, Rangrücktritt oder Ausfall | 2025, 2026, 2027 |
+| **Darlehen an die eigene GmbH oder UG in der Krise: Verzicht auf Darlehen oder Zinsen, Rangrücktritt und Ausfall, Folgen für Firma und Geldgeber** | Gesellschafter, Familie oder Holding, die einer GmbH oder UG Geld geliehen haben. Das Jahr meint den Tag von Verzicht, Rangrücktritt oder Ausfall | 2025, 2026, 2027 |
+| **Wandeldarlehen und SAFE aus Sicht des Geldgebers: Umwandlung in Anteile, Verkauf und Ausfall** | Privatperson oder Holding, die einer jungen GmbH oder UG Geld gegeben hat, das zu Anteilen werden soll. Das Jahr meint den Tag von Umwandlung, Verkauf oder Ausfall | 2025, 2026, 2027 |
 | **Geld von den Eltern für die eigene Holding: Darlehen oder Schenkung, an das Kind oder direkt an die Holding, im Vergleich** | Eltern und ein erwachsenes Kind, dem die Holding (GmbH oder UG) allein gehört. Das Jahr meint die Auszahlung | 2027 |
 | **Zu spät dran: Verspätungszuschlag, Säumniszuschlag, Zinsen, Schätzung und Ordnungsgeld, mit Fristen und Vorlagen** | Alle, die eine Frist beim Finanzamt verpasst haben, und GmbH oder UG mit verspäteter Offenlegung. Die Jahre meinen das Steuerjahr | 2020, 2021, 2022, 2023, 2024, 2025, 2026 |
 | **Verbindliche Auskunft vor einem großen Schritt: Voraussetzungen, Gebühr und Vorlage für den Antrag** | Privatpersonen, Selbständige, GmbH und UG, für die in Deutschland ein Finanzamt zuständig ist | 2026, 2027 |
@@ -394,7 +395,7 @@
 - Das Geschäftsjahr endet nicht am 31.12., oder es ist aus einem anderen Grund als der Gründung kürzer als ein Jahr.
 - Immobilien, Edelmetalle oder andere Anlagen. Nicht gemeint sind Beteiligungen, Darlehen und der Abschnitt „depot“ mit börsennotierten Aktien, Fonds, Anleihen und Kryptowerten.
 - Eine früher abgeschriebene Beteiligung ist wieder mehr wert.
-- Ein Darlehen, Wandeldarlehen oder SAFE ist ausgefallen oder gefährdet. Nicht gemeint ist, was als Vorgang „darlehen-verlust“ in der Datei steht, wenn der Rest sicher ist.
+- Ein Darlehen, Wandeldarlehen oder SAFE ist ausgefallen oder gefährdet. Nicht gemeint ist, was als Vorgang „darlehen-verlust“ oder „zinsverzicht“ in der Datei steht, wenn der Rest sicher ist.
 - Die Steuerbilanz weicht von der Handelsbilanz ab, z. B. bei Beteiligungen mit anderem steuerlichen Wert. Nicht gemeint ist die Abgrenzung kleiner Beträge, dafür gibt es „wahlrechte“, und das Depot, das seine Steuerwerte selbst nennt.
 - Geschäfte mit dem Gesellschafter, die ein Fremder so nicht gemacht hätte (verdeckte Gewinnausschüttung).
 - Depot: Die Gesellschaft ist Bank, Wertpapierinstitut oder gehört solchen Instituten zu mehr als 50 %, oder das ist unklar. Gewinne mit Aktien sind dann vielleicht voll steuerpflichtig (§ 8b Abs. 7 KStG).
@@ -742,6 +743,7 @@
 
 - Im Verlust steckt einer mit eigenen Regeln: aus Kapitalerträgen, privaten Verkäufen wie Krypto oder Immobilien, sonstigen Leistungen, Termingeschäften, Steuerstundungsmodellen oder dem Ausland. Er darf nur mit Gewinnen derselben Art verrechnet werden und gehört nicht hierher.
 - In einem der Vorjahre soll noch ein anderer Verlust abgezogen werden, der nicht im Bescheid steht.
+- In einem der Jahre, auch im Verlustjahr, steckt ein Verlust aus dem Verkauf oder der Aufgabe eines Betriebs oder aus dem Verkauf von GmbH-Anteilen, auch aus der Auflösung einer GmbH (§§ 16, 17 EStG). Für ihn gelten eigene Regeln, auch bei der Anrechnung der Gewerbesteuer.
 - Ihr habt in den Jahren der Datei geheiratet oder euch getrennt, ein Partner ist gestorben, oder ihr wart nicht in jedem Jahr gleich veranlagt (§ 62d EStDV).
 - In einem der Jahre stehen Kapitalerträge im Steuerbescheid. Hat die Bank die Steuer einbehalten und stehen sie nicht im Bescheid, ist die Antwort false.
 - In einem der Vorjahre hat das Finanzamt Kinderfreibeträge oder Riester-Beiträge vom Einkommen abgezogen.
@@ -1310,11 +1312,11 @@
 <details><summary>Danach fragt das Programm und bricht dann ab</summary>
 
 - Es gibt einen Rangrücktritt, und der Befehl „darlehenskrise“ sagt nicht, dass die Schuld in der Steuerbilanz bleibt. Der Wortlaut entscheidet: Muss die Gesellschaft nur aus künftigen Gewinnen oder Einnahmen zurückzahlen, verschwindet die Schuld aus der Steuerbilanz und erhöht den Gewinn (§ 5 Abs. 2a EStG, BMF-Schreiben vom 08.09.2006).
-- Jemand verzichtet auf Darlehen oder Zinsen, auch nur teilweise, vorübergehend oder mit Besserungsschein. Bei einer Gesellschaft ist nur der Teil eine Einlage, der noch etwas wert war. Beim Gesellschafter gilt dieser Teil als zugeflossen, der Rest kann bei der Gesellschaft Gewinn sein (H 8.9 KStH). Den Verzicht auf ein Darlehen an eine GmbH oder UG rechnet der Befehl „darlehenskrise“. In der Familie kann es eine Schenkung sein.
+- Jemand verzichtet auf Zinsen oder auf ein Darlehen, auch nur teilweise oder vorübergehend. Nicht gemeint ist ein Gesellschafter, der auf das Darlehen an seine GmbH oder UG verzichtet: Das rechnet der Befehl „darlehenskrise“, und der Eintrag daraus steht hier unter „verzicht“. Den Verzicht auf Zinsen an eine GmbH oder UG rechnet „darlehenskrise“ auch, hier geht er nicht. In der Familie kann es eine Schenkung sein.
 - Das Geld oder die Zinsen sind ganz oder teilweise verloren oder gefährdet, z. B. durch Zahlungsprobleme oder Insolvenz, oder damit war schon bei der Auszahlung zu rechnen. Den Ausfall eines Darlehens an eine GmbH oder UG rechnet der Befehl „darlehenskrise“.
 - Der Vertrag wurde nach der ersten Auszahlung geändert, z. B. Zins, Rate oder Laufzeit, oder Zahlungen wurden gestundet.
 - Es gibt gar keine Vereinbarung, das Geld läuft nur über ein Verrechnungskonto.
-- Zins oder Rückzahlung hängen vom Gewinn ab, oder das Darlehen kann in Anteile getauscht werden, z. B. stille Beteiligung, Wandeldarlehen oder SAFE.
+- Zins oder Rückzahlung hängen vom Gewinn ab, oder das Darlehen kann in Anteile getauscht werden, z. B. stille Beteiligung, Wandeldarlehen oder SAFE. Was Wandeldarlehen und SAFE für den Geldgeber bedeuten, rechnet der Befehl „wandeldarlehen“.
 - Der Zins ist nicht fest, es gibt Zinseszins, Gebühren, einen Abschlag bei der Auszahlung oder tilgungsfreie Zeiten mit späteren Raten.
 - Das Darlehen lautet auf eine fremde Währung.
 - Jemand der Beteiligten wohnt oder sitzt nicht in Deutschland.
@@ -1330,12 +1332,12 @@
 
 </details>
 
-**Darlehen an die eigene GmbH oder UG in der Krise: Verzicht, Rangrücktritt und Ausfall, Folgen für Firma und Geldgeber**
+**Darlehen an die eigene GmbH oder UG in der Krise: Verzicht auf Darlehen oder Zinsen, Rangrücktritt und Ausfall, Folgen für Firma und Geldgeber**
 
 - Ob die Gesellschaft zahlungsunfähig oder überschuldet ist
 - Was das Darlehen noch wert ist. Diesen Wert gibst du an, mit Nachweis
 - Ob ein Verzicht, Rangrücktritt oder Besserungsschein wirksam ist, und der Text dafür
-- Wandeldarlehen und SAFE: Umwandlung, Abwertung, Verkauf und Ausfall
+- Wandeldarlehen und SAFE aus Sicht der Gesellschaft. Die Sicht des Geldgebers rechnet der Befehl „wandeldarlehen“
 - Anfechtung von Rückzahlungen nach der Insolvenzordnung
 - Kirchensteuer und die Steuer des Geldgebers auf diese Beträge
 - Die Zeilen in der Steuererklärung des Geldgebers
@@ -1345,16 +1347,46 @@
 
 - Auch andere verzichten, z. B. Bank, Lieferanten oder Vermieter, oder der Verzicht gehört zu einem Plan, der die Firma retten soll. Dann kann der Gewinn steuerfrei sein, dafür gehen alte Verluste verloren (§ 3a EStG).
 - Der Verzicht hat einen geschäftlichen Grund, den auch ein Fremder gehabt hätte, z. B. eine Lieferbeziehung. Dann ist er keine Einlage.
-- Der Geldgeber verzichtet auch auf offene Zinsen. Der Teil, der noch etwas wert ist, gilt bei ihm als zugeflossen (H 8.9 KStH).
+- In „betrag“ stecken Darlehen und Zinsen zusammen. Für beides gelten andere Regeln. Mach daraus zwei Dateien: eine mit „verzicht“ nur für das Darlehen und eine mit „zinsverzicht“ nur für die Zinsen.
 - Der Geldgeber hat den Betrag nicht selbst in Geld ausgezahlt, z. B. weil Gehalt, Kaufpreis oder Miete stehen blieb oder er die Forderung gekauft, geerbt oder geschenkt bekommen hat.
 - Dasselbe Darlehen wurde früher schon ganz oder teilweise abgeschrieben, erlassen oder mit einem Rangrücktritt geändert.
-- Es ist ein Wandeldarlehen, ein SAFE oder eine stille Beteiligung, oder Zins oder Rückzahlung hängen vom Gewinn ab.
+- Es ist ein Wandeldarlehen, ein SAFE oder eine stille Beteiligung, oder Zins oder Rückzahlung hängen vom Gewinn ab. Was Wandeldarlehen und SAFE für den Geldgeber bedeuten, rechnet der Befehl „wandeldarlehen“.
 - Der private Geldgeber hält das Darlehen oder seine Anteile in einem Betrieb, oder es gibt eine Betriebsaufspaltung (Firma und Geldgeber teilen sich z. B. ein Grundstück und dieselben Eigentümer).
 - Es gibt eine Sicherheit, eine Bürgschaft oder jemanden, der für die Schuld einsteht.
 - Jemand der Beteiligten wohnt oder sitzt nicht in Deutschland.
 - Das Darlehen lautet auf eine fremde Währung.
 - Geldgeber oder Gesellschafter ist eine GbR, KG, Stiftung oder ein Verein, oder die Anteile liegen ganz oder zum Teil bei einem Treuhänder.
 - Der Geldgeber hat seine Anteile an der Gesellschaft schon verkauft oder verschenkt, ganz oder zum Teil, oder er hat sie selbst geschenkt bekommen.
+- Die Holding handelt beruflich mit Anteilen oder gehört zu einer Bank (§ 8b Abs. 7 KStG).
+
+</details>
+
+**Wandeldarlehen und SAFE aus Sicht des Geldgebers: Umwandlung in Anteile, Verkauf und Ausfall**
+
+- Ob bei der Umwandlung ein Gewinn entsteht. Das ist nicht amtlich geklärt, das Programm zeigt beide Ansichten
+- Was ein SAFE steuerlich ist. Auch das ist nicht amtlich geklärt
+- Was die neuen Anteile wert sind. Diesen Wert gibst du an, mit Nachweis
+- Die Gesellschaft, die das Geld bekommen hat: Kapitalerhöhung, Kapitalrücklage und Zinsen in ihrem Abschluss
+- Rückzahlung, Verzicht und Abschreibung eines Wandeldarlehens oder SAFE
+- Kirchensteuer und die Steuer des Geldgebers auf diese Beträge
+- Die Zeilen in der Steuererklärung des Geldgebers
+- Ob Vertrag und Kapitalerhöhung wirksam sind
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Zins oder Rückzahlung hängen vom Gewinn oder Umsatz ab, oder es ist eine stille Beteiligung, ein Genussrecht oder ein partiarisches Darlehen.
+- Es geht um eine AG, SE oder Genossenschaft, oder das Recht steckt in einem Wertpapier oder Token, z. B. Wandelanleihe. Dafür gelten andere Regeln (§ 20 Abs. 4a Satz 3 EStG).
+- Nur ein Teil wurde umgewandelt, verkauft oder ist ausgefallen, oder ein Teil kam schon zurück.
+- Es gab vorher einen Verzicht, einen Rangrücktritt oder eine Abschreibung, oder der Vertrag wurde wesentlich geändert.
+- Der Geldgeber hat den Betrag nicht selbst in Geld ausgezahlt, z. B. weil Gehalt oder Rechnung stehen blieb oder er die Forderung gekauft, geerbt oder geschenkt bekommen hat.
+- Die neuen Anteile gehören zu einer anderen Firma als der, die das Geld bekommen hat, oder es gab etwas anderes als neue Anteile, z. B. alte Anteile, Optionen oder Geld.
+- Nur beim Verkauf: Der Käufer steht dem Geldgeber nahe, der Preis ist noch nicht ganz bezahlt, hängt von der Zukunft ab oder besteht nicht aus Geld.
+- Der private Geldgeber hält das Geld oder Anteile an der Firma in einem Betrieb.
+- Es gibt eine Sicherheit, eine Bürgschaft oder jemanden, der für die Schuld einsteht.
+- Firma oder Geldgeber sitzen oder wohnen nicht in Deutschland.
+- Der Betrag lautet auf eine fremde Währung.
+- Geldgeber ist eine GbR, KG, Stiftung oder ein Verein, mehrere zusammen oder ein Treuhänder.
+- Der Geldgeber hat Anteile an der Firma schon verkauft oder verschenkt, oder er hat sie selbst geschenkt bekommen.
 - Die Holding handelt beruflich mit Anteilen oder gehört zu einer Bank (§ 8b Abs. 7 KStG).
 
 </details>
@@ -1761,7 +1793,7 @@
 - Entscheiden, ob deine Einkommensteuererklärung Pflicht ist. Das steht in der Akte, das Programm fragt nur nach, wenn andere Einkünfte dagegen sprechen
 - Weitere Anlagen zur Einkommensteuer, z. B. für Kinder, Vorsorge oder Riester. Danach fragt der Skill „einkommensteuer“
 - Einen neuen Betrieb oder eine neue Firma beim Finanzamt anmelden. Das macht der Skill „anmeldung“. Welcher Weg wie viel übrig lässt, vergleicht vorher der Skill „neues-projekt“
-- Steuer aus einem Verlust in anderen Jahren, Wechsel vom Einzelunternehmen in eine GmbH, Darlehen, auf die jemand verzichtet oder die ausfallen. Dafür gibt es die Skills „verluste“, „einbringung“ und „darlehenskrise“
+- Steuer aus einem Verlust in anderen Jahren, Wechsel vom Einzelunternehmen in eine GmbH, Darlehen, auf die jemand verzichtet oder die ausfallen. Dafür gibt es die Skills „verluste“, „einbringung“, „darlehenskrise“ und für Wandeldarlehen und SAFE „wandeldarlehen“
 - Anlagen für das Ausland, Meldungen für andere Länder (OSS) und für Bauleistungen
 - Zahlungen zwischen dir und deinen Firmen, die weder in den Akten stehen noch in den Büchern mit Namen genannt sind
 - Prüfen, ob deine Gründe unter „erklaerungen“ stimmen. Das Programm prüft nur, ob die Beträge aufgehen
