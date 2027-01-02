@@ -62,6 +62,7 @@ Keine Steuerberatung. Website: <https://steuer.so>
 | **Darlehen in der Familie und zwischen GmbH oder UG und Gesellschafter: Tilgungsplan, Zinsen, Steuer und Fremdvergleich** | Privatpersonen, die einander Geld leihen, und Gesellschafter einer GmbH oder UG | 2025, 2026, 2027 |
 | **Darlehen an die eigene GmbH oder UG in der Krise: Verzicht, Rangrücktritt und Ausfall, Folgen für Firma und Geldgeber** | Gesellschafter, Familie oder Holding, die einer GmbH oder UG Geld geliehen haben. Das Jahr meint den Tag von Verzicht, Rangrücktritt oder Ausfall | 2025, 2026, 2027 |
 | **Geld von den Eltern für die eigene Holding: Darlehen oder Schenkung, an das Kind oder direkt an die Holding, im Vergleich** | Eltern und ein erwachsenes Kind, dem die Holding (GmbH oder UG) allein gehört. Das Jahr meint die Auszahlung | 2027 |
+| **Haus oder Wohnung der Eltern: an das Kind oder in dessen Firma übertragen, geschenkt oder verkauft, im Vergleich** | Eltern und ein erwachsenes Kind, dem die Firma (GmbH oder UG) allein gehört. Das Jahr meint die Übertragung | 2027 |
 | **Zu spät dran: Verspätungszuschlag, Säumniszuschlag, Zinsen, Schätzung und Ordnungsgeld, mit Fristen und Vorlagen** | Alle, die eine Frist beim Finanzamt verpasst haben, und GmbH oder UG mit verspäteter Offenlegung. Die Jahre meinen das Steuerjahr | 2020, 2021, 2022, 2023, 2024, 2025, 2026 |
 | **Verbindliche Auskunft vor einem großen Schritt: Voraussetzungen, Gebühr und Vorlage für den Antrag** | Privatpersonen, Selbständige, GmbH und UG, für die in Deutschland ein Finanzamt zuständig ist | 2026, 2027 |
 | **Anmeldung beim Finanzamt: Fragebogen zur steuerlichen Erfassung und USt-IdNr.** | Wer allein als Einzelunternehmen oder freiberuflich anfängt oder eine GmbH oder UG mit Geld gründet | 2026, 2027 |
@@ -89,7 +90,7 @@ Keine Steuerberatung. Website: <https://steuer.so>
 - Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei ist ein Entwurf
 - Eintragen in „Mein ELSTER“. Nur bei der Umsatzsteuer-Voranmeldung kann ein KI-Programm mit Browser die Werte eintragen, mit dem echten Formular ist das nicht ausprobiert. Anmelden, prüfen und absenden tust du
 
-Dazu kommen 1392 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
+Dazu kommen 1421 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
 
 <!-- umfang:ende -->
 

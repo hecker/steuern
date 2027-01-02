@@ -87,6 +87,8 @@ export * from "./ferienwohnungsvergleich/format.ts";
 export { type Fewovergleichsweg, type Ferienwohnungsvergleich, type Kippgrenze, berechneFerienwohnungsvergleich } from "./ferienwohnungsvergleich/ferienwohnungsvergleich.ts";
 export type { Abschnitt } from "./ferienwohnungsvergleich/kippgrenze.ts";
 export { ABZUEGE, type Abzug, type Wegzahlen } from "./ferienwohnungsvergleich/wege.ts";
+export * from "./hausuebertragung/format.ts";
+export { HAUSWEGE, type Hausantwort, type Hausgeschenk, type Hausjahr, type Hausuebertragungsvergleich, type Hausweg, type Hauswegart, type Rueckkauf, berechneHausuebertragung } from "./hausuebertragung/hausuebertragung.ts";
 export * from "./projektvergleich/format.ts";
 export { type AlterVerlust, type Projektkippgrenze, type Projektmass, type Projektrang, type Projektvergleich, type Projektweg, berechneProjektvergleich } from "./projektvergleich/projektvergleich.ts";
 export { PROJEKTWEGE, type Projektjahr, type Projektwegname, type Projektzahlen } from "./projektvergleich/wege.ts";

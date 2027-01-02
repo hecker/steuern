@@ -50,6 +50,7 @@
 | **Darlehen in der Familie und zwischen GmbH oder UG und Gesellschafter: Tilgungsplan, Zinsen, Steuer und Fremdvergleich** | Privatpersonen, die einander Geld leihen, und Gesellschafter einer GmbH oder UG | 2025, 2026, 2027 |
 | **Darlehen an die eigene GmbH oder UG in der Krise: Verzicht, Rangrücktritt und Ausfall, Folgen für Firma und Geldgeber** | Gesellschafter, Familie oder Holding, die einer GmbH oder UG Geld geliehen haben. Das Jahr meint den Tag von Verzicht, Rangrücktritt oder Ausfall | 2025, 2026, 2027 |
 | **Geld von den Eltern für die eigene Holding: Darlehen oder Schenkung, an das Kind oder direkt an die Holding, im Vergleich** | Eltern und ein erwachsenes Kind, dem die Holding (GmbH oder UG) allein gehört. Das Jahr meint die Auszahlung | 2027 |
+| **Haus oder Wohnung der Eltern: an das Kind oder in dessen Firma übertragen, geschenkt oder verkauft, im Vergleich** | Eltern und ein erwachsenes Kind, dem die Firma (GmbH oder UG) allein gehört. Das Jahr meint die Übertragung | 2027 |
 | **Zu spät dran: Verspätungszuschlag, Säumniszuschlag, Zinsen, Schätzung und Ordnungsgeld, mit Fristen und Vorlagen** | Alle, die eine Frist beim Finanzamt verpasst haben, und GmbH oder UG mit verspäteter Offenlegung. Die Jahre meinen das Steuerjahr | 2020, 2021, 2022, 2023, 2024, 2025, 2026 |
 | **Verbindliche Auskunft vor einem großen Schritt: Voraussetzungen, Gebühr und Vorlage für den Antrag** | Privatpersonen, Selbständige, GmbH und UG, für die in Deutschland ein Finanzamt zuständig ist | 2026, 2027 |
 | **Anmeldung beim Finanzamt: Fragebogen zur steuerlichen Erfassung und USt-IdNr.** | Wer allein als Einzelunternehmen oder freiberuflich anfängt oder eine GmbH oder UG mit Geld gründet | 2026, 2027 |
@@ -1391,6 +1392,43 @@
 - Jemand wohnt im Ausland, oder die Holding hat dort Sitz oder Leitung
 - Die Holding hat Verluste aus früheren Jahren, macht ohne diese Zinsen Verlust oder gehört zu einer Organschaft
 - Das Geschäftsjahr der Holding ist nicht das Kalenderjahr
+
+</details>
+
+**Haus oder Wohnung der Eltern: an das Kind oder in dessen Firma übertragen, geschenkt oder verkauft, im Vergleich**
+
+- Ob das Finanzamt die Schenkung beim Weg in die Firma beim Kind oder bei der Firma sieht. Gerechnet ist das Kind, die andere Rechnung steht daneben
+- Um wie viel die Anteile an der Firma wirklich mehr wert werden. Gerechnet sind die Werte, zwischen denen es nach den Richtlinien liegt
+- Was das Haus wert ist. Marktwert und Wert für das Finanzamt nennst du
+- Kosten für Notar, Grundbuch, Gutachten, Beratung und die Gründung der Firma. Sie mindern auch die Schenkungsteuer etwas, das fehlt hier
+- Woher Kind oder Firma den Kaufpreis nehmen, und Zinsen dafür
+- Nießbrauch beim Weg in die Firma oder beim Verkauf, Nießbrauch für andere als den Schenker und befristeter Nießbrauch
+- Das Haus zuerst dem Kind schenken und später in die Firma legen
+- Haus in eine GbR, KG oder Stiftung
+- Enkel, Geschwister oder Freunde als Empfänger
+- Erbschaftsteuer, wenn die Eltern das Haus behalten und vererben
+- Verkauf der GmbH-Anteile statt des Hauses
+- Änderungen über die Jahre, z. B. bei Miete, Kosten, Steuersatz oder Leerstand
+- Gekauft oder fertig gebaut vor weniger als drei Jahren. Dann gelten beim Weg in die Firma andere Werte für die Abschreibung, das Programm bricht ab
+- Kirchensteuer
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Die Firma gehört nicht dem Kind allein, z. B. weil ein Elternteil, ein Geschwister oder eine Holding Anteile hat
+- Das Kind ist minderjährig
+- Auf dem Haus liegt ein Kredit, den Kind oder Firma übernehmen sollen, oder der Kaufpreis wird gestundet, in Raten, als Rente oder Darlehen gezahlt
+- Außer dem Kaufpreis oder dem Nießbrauch ist etwas vereinbart, z. B. Pflege, ein Wohnrecht oder Geld an Geschwister
+- Das Kind muss das Haus oder einen Teil davon weitergeben, oder es soll es gleich nach der Schenkung in die Firma legen
+- Das Haus wird zugleich verschieden genutzt, z. B. eine Wohnung selbst und eine vermietet, oder es dient auch einem Betrieb, einer Praxis oder kurzer Vermietung an Gäste
+- Es geht um ein unbebautes Grundstück, ein Erbbaurecht, einen Bauernhof oder eine Immobilie im Ausland
+- Das Haus gehört zu einem Betrieb der Eltern oder wurde früher aus einem Betrieb entnommen
+- Die Eltern haben ihre Teile zu verschiedenen Zeiten oder teils gekauft und teils geschenkt bekommen oder geerbt
+- Für das Haus gab es andere Abschreibung als die gleichbleibende, z. B. degressiv, Denkmal oder Sonderabschreibung
+- Ein Elternteil verkauft im selben Jahr noch etwas privat innerhalb der Haltefrist, z. B. Krypto oder eine andere Immobilie, oder hat daraus alte Verluste
+- Ein Elternteil hat mit diesem Haus mehr als drei Immobilien in fünf Jahren verkauft oder in Firmen gelegt
+- Jemand von euch wohnt im Ausland, oder die Firma hat dort Sitz oder Leitung
+- Die Firma hat Verluste, mehr Schulden als Vermögen, ein Geschäftsjahr, das nicht das Kalenderjahr ist, oder gehört zu einer Organschaft
+- Die Eltern wollen die Schenkungsteuer oder die Grunderwerbsteuer zahlen
 
 </details>
 

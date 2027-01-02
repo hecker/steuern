@@ -1,0 +1,80 @@
+{
+  "format": "steuern-hausuebertragung/1",
+  "name": "Haus Musterweg (erfunden)",
+  "uebertragungAm": "2027-05-14",
+  "bundesland": "NW",
+  "haus": {
+    "was": "Haus Musterweg 8",
+    "marktwert": "1000000,00",
+    "grundbesitzwert": "900000,00",
+    "grundbesitzwertLaut": "erwartet",
+    "gebaeudeanteil": "60",
+    "fertig": 1985
+  },
+  "kauf": {
+    "vertragAm": "2019-03-01",
+    "kosten": "600000,00",
+    "abgeschrieben": "57600,00"
+  },
+  "nutzung": [
+    {
+      "ab": "2019-05-01",
+      "art": "vermietet"
+    }
+  ],
+  "eltern": [
+    {
+      "name": "Hanne Beispiel (erfunden)",
+      "geburtstag": "1958-02-03",
+      "geschlecht": "frau",
+      "anteil": "1/2",
+      "steuersatz": "42",
+      "fruehere": []
+    },
+    {
+      "name": "Ulf Beispiel (erfunden)",
+      "geburtstag": "1955-09-20",
+      "geschlecht": "mann",
+      "anteil": "1/2",
+      "steuersatz": "42",
+      "fruehere": []
+    }
+  ],
+  "kind": {
+    "name": "Mila Beispiel (erfunden)",
+    "steuersatz": "35"
+  },
+  "firma": {
+    "name": "Beispiel Wohnen GmbH (erfunden)",
+    "hebesatz": 450,
+    "erweiterteKuerzung": true,
+    "laufendeKosten": "2500,00"
+  },
+  "kaufpreis": "500000,00",
+  "danach": {
+    "nutzung": "vermietet",
+    "miete": "36000,00",
+    "kosten": "6000,00"
+  },
+  "rueckkauf": {
+    "nachJahren": 10,
+    "marktwert": "1200000,00"
+  },
+  "ausschluss": {
+    "andereGesellschafter": false,
+    "minderjaehrig": false,
+    "kredit": false,
+    "gegenleistung": false,
+    "weitergabe": false,
+    "gemischt": false,
+    "besonderesGrundstueck": false,
+    "betriebsvermoegen": false,
+    "verschiedenGekauft": false,
+    "besondereAbschreibung": false,
+    "andereVerkaeufe": false,
+    "grundstueckshandel": false,
+    "ausland": false,
+    "firmaVerluste": false,
+    "steuerUebernommen": false
+  }
+}

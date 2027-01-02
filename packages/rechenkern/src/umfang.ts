@@ -5,6 +5,7 @@ import { ABGABE_NICHT_UNTERSTUETZT } from "./abgabe/format.ts";
 import { FINANZIERUNG_AUSSCHLUESSE, FINANZIERUNG_NICHT_UNTERSTUETZT } from "./finanzierungsvergleich/format.ts";
 import { AUSZAHLUNG_AUSSCHLUESSE, AUSZAHLUNG_NICHT_UNTERSTUETZT } from "./auszahlungsvergleich/format.ts";
 import { FEWO_VERGLEICH_AUSSCHLUESSE, FEWO_VERGLEICH_NICHT_UNTERSTUETZT } from "./ferienwohnungsvergleich/format.ts";
+import { HAUS_AUSSCHLUESSE, HAUS_NICHT_UNTERSTUETZT } from "./hausuebertragung/format.ts";
 import { PROJEKT_AUSSCHLUESSE, PROJEKT_NICHT_UNTERSTUETZT, VORHANDENE_AUSSCHLUESSE } from "./projektvergleich/format.ts";
 import { IMMOBILIEN_AUSSCHLUESSE, IMMOBILIEN_NICHT_UNTERSTUETZT } from "./immobilienvergleich/format.ts";
 import { AKTIEN_DEUTSCH_AUSSCHLUESSE, AKTIEN_IMMER_AUSSCHLUESSE, AKTIEN_NICHT_UNTERSTUETZT, ANLAGE_AUSSCHLUESSE, ANLAGE_NICHT_UNTERSTUETZT } from "./aktienvergleich/format.ts";
@@ -478,6 +479,14 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("finanzierungsvergleich"),
     nichtUnterstuetzt: FINANZIERUNG_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(FINANZIERUNG_AUSSCHLUESSE),
+  },
+  {
+    id: "hausuebertragung",
+    titel: "Haus oder Wohnung der Eltern: an das Kind oder in dessen Firma übertragen, geschenkt oder verkauft, im Vergleich",
+    fuerWen: "Eltern und ein erwachsenes Kind, dem die Firma (GmbH oder UG) allein gehört. Das Jahr meint die Übertragung",
+    jahre: unterstuetzteJahre("hausuebertragung"),
+    nichtUnterstuetzt: HAUS_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(HAUS_AUSSCHLUESSE),
   },
   {
     id: "verspaetet",

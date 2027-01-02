@@ -35,6 +35,7 @@ import { DEPOT_AUSSCHLUESSE } from "./holding/depot/format.ts";
 import { AUSSCHLUESSE } from "./holding/format.ts";
 import { IMMOBILIENKAUF_AUSSCHLUESSE, VERMIETUNG_BEIM_KAUF_AUSSCHLUESSE } from "./immobilienkauf/format.ts";
 import { FEWO_VERGLEICH_AUSSCHLUESSE } from "./ferienwohnungsvergleich/format.ts";
+import { HAUS_AUSSCHLUESSE } from "./hausuebertragung/format.ts";
 import { PROJEKT_AUSSCHLUESSE, VORHANDENE_AUSSCHLUESSE } from "./projektvergleich/format.ts";
 import { IMMOBILIEN_AUSSCHLUESSE, KUERZUNG_FRAGEN } from "./immobilienvergleich/format.ts";
 import { IMMOBILIENVERKAUF_AUSSCHLUESSE } from "./immobilienverkauf/format.ts";
@@ -102,6 +103,7 @@ export const AUSSCHLUSSFRAGEN: Readonly<Record<string, readonly Fragentabelle[]>
     nur("Dazu bei `freiberuflich`", FESTSTELLUNG_AUSSCHLUESSE.freiberuflich), nur("Dazu bei `vermietung`", FESTSTELLUNG_AUSSCHLUESSE.vermietung),
   ],
   finanzierungsvergleichsdatei: [immer(FINANZIERUNG_AUSSCHLUESSE)],
+  hausuebertragungsdatei: [immer(HAUS_AUSSCHLUESSE)],
   gewerbesteuerdatei: [immer(GEWST_AUSSCHLUESSE)],
   holdingdatei: [immer(AUSSCHLUESSE), nur("Unter `angaben` im `depot`", DEPOT_AUSSCHLUESSE)],
   immobilienkaufdatei: [immer(IMMOBILIENKAUF_AUSSCHLUESSE), nur("Bei der Vermietung", VERMIETUNG_BEIM_KAUF_AUSSCHLUESSE)],

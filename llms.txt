@@ -38,6 +38,7 @@ Mit fertigem Prompt öffnen: [Grok Build](https://cursor.com/link/prompt?text=Ri
 - [Vermietungsdatei](https://github.com/hecker/steuer/blob/main/docs/vermietungsdatei.md): Format der Eingabedatei für die Anlage V, für eine vermietete Wohnung oder mehrere Objekte
 - [Kryptodatei](https://github.com/hecker/steuer/blob/main/docs/kryptodatei.md): Format der Eingabedatei für private Gewinne mit Kryptowerten
 - [Datei für Geld von den Eltern](https://github.com/hecker/steuer/blob/main/docs/finanzierungsvergleichsdatei.md): Format der Annahmen für Darlehen oder Schenkung an das Kind oder seine Holding
+- [Datei für das Haus der Eltern](https://github.com/hecker/steuer/blob/main/docs/hausuebertragungsdatei.md): Format der Annahmen, um ein Haus an das Kind oder in dessen Firma zu geben, mit Schenkungsteuer, Grunderwerbsteuer und Rückweg
 - [Datei für den Auszahlungsvergleich](https://github.com/hecker/steuer/blob/main/docs/auszahlungsvergleichsdatei.md): Format der Annahmen für Gehalt, Ausschüttung, Rückzahlung, Darlehen und Holding im Vergleich
 - [Datei für den Projektvergleich](https://github.com/hecker/steuer/blob/main/docs/projektvergleichsdatei.md): Format der Annahmen für ein neues Projekt, selbstständig, in einer eigenen Firma, unter der Holding oder in einer vorhandenen GmbH
 - [Datei für den Immobilienvergleich](https://github.com/hecker/steuer/blob/main/docs/immobilienvergleichsdatei.md): Format der Annahmen für eine vermietete Immobilie privat, in der Holding oder in einer eigenen GmbH

@@ -20,7 +20,7 @@ const UMFANG_DATEI = "docs/was-geht-nicht.md";
 const EIGNUNG_BEISPIEL = "beispiel/eignung-2025.json";
 const RATGEBER = "web/src/content/ratgeber";
 const REPO = "https://github.com/hecker/steuer/blob/main";
-const THEMEN: Readonly<Record<string, string>> = { umsatzsteuer: "Umsatzsteuer", euer: "Einnahmenüberschussrechnung (EÜR)", fahrzeug: "Auto im Betrieb", krypto: "Krypto im Privatvermögen", aktienvergleich: "Aktien privat oder in der Holding", projektvergleich: "Neues Projekt: selbstständig oder welche Firma", immobilienvergleich: "Vermietete Immobilie privat oder in der GmbH", ferienwohnungsvergleich: "Ferienwohnung privat, in einer GbR oder über eine Firma", altersvorsorgedepot: "Altersvorsorgedepot", aufgabe: "Selbständigkeit beenden oder in eine GmbH wechseln", wege: "Regeln, mit denen Steuern sinken oder später fällig werden" };
+const THEMEN: Readonly<Record<string, string>> = { umsatzsteuer: "Umsatzsteuer", euer: "Einnahmenüberschussrechnung (EÜR)", fahrzeug: "Auto im Betrieb", krypto: "Krypto im Privatvermögen", aktienvergleich: "Aktien privat oder in der Holding", hausuebertragung: "Haus der Eltern an das Kind oder in seine Firma", projektvergleich: "Neues Projekt: selbstständig oder welche Firma", immobilienvergleich: "Vermietete Immobilie privat oder in der GmbH", ferienwohnungsvergleich: "Ferienwohnung privat, in einer GbR oder über eine Firma", altersvorsorgedepot: "Altersvorsorgedepot", aufgabe: "Selbständigkeit beenden oder in eine GmbH wechseln", wege: "Regeln, mit denen Steuern sinken oder später fällig werden" };
 const KURZ = "Werkzeug, mit dem Selbstständige und kleine Firmen in Deutschland ihre Umsatzsteuer-Voranmeldung, EÜR und den Jahresabschluss einer kleinen Holding mit einem KI-Agenten selbst vorbereiten. Gerechnet wird in getestetem Code, abgegeben wird vom Menschen in „Mein ELSTER“.";
 
 interface Seite { datei: string; thema: string; jahr: number; titel: string; beschreibung: string; inhalt: string; text: string }
@@ -288,6 +288,7 @@ ${auftrag(wurzel)}
 - [Vermietungsdatei](${REPO}/docs/vermietungsdatei.md): Format der Eingabedatei für die Anlage V, für eine vermietete Wohnung oder mehrere Objekte
 - [Kryptodatei](${REPO}/docs/kryptodatei.md): Format der Eingabedatei für private Gewinne mit Kryptowerten
 - [Datei für Geld von den Eltern](${REPO}/docs/finanzierungsvergleichsdatei.md): Format der Annahmen für Darlehen oder Schenkung an das Kind oder seine Holding
+- [Datei für das Haus der Eltern](${REPO}/docs/hausuebertragungsdatei.md): Format der Annahmen, um ein Haus an das Kind oder in dessen Firma zu geben, mit Schenkungsteuer, Grunderwerbsteuer und Rückweg
 - [Datei für den Auszahlungsvergleich](${REPO}/docs/auszahlungsvergleichsdatei.md): Format der Annahmen für Gehalt, Ausschüttung, Rückzahlung, Darlehen und Holding im Vergleich
 - [Datei für den Projektvergleich](${REPO}/docs/projektvergleichsdatei.md): Format der Annahmen für ein neues Projekt, selbstständig, in einer eigenen Firma, unter der Holding oder in einer vorhandenen GmbH
 - [Datei für den Immobilienvergleich](${REPO}/docs/immobilienvergleichsdatei.md): Format der Annahmen für eine vermietete Immobilie privat, in der Holding oder in einer eigenen GmbH

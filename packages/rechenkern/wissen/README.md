@@ -283,6 +283,9 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Alle Fristen: Ob sich die Tage für Aufstellen und Feststellen des Abschlusses an einem Wochenende verschieben (§ 264 Abs. 1 HGB, § 42a Abs. 2 GmbHG). Das Programm verschiebt nicht und weist darauf hin.
 - Alle Fristen: Ein eigener Tag für EÜR und E-Bilanz. § 60 EStDV und § 5b EStG nennen keinen. Das Programm nimmt die Frist der Steuererklärung.
 - Alle Fristen: Ob eine vom Finanzamt verlängerte Frist auf den nächsten Werktag rückt. Das hängt vom Schreiben ab (§ 108 Abs. 3 und 5 AO). Das Programm verschiebt nicht und weist darauf hin.
+- Haus der Eltern: Ob beim Weg in die Firma des Kindes die Firma selbst statt des Kindes beschenkt ist (R E 7.5 Abs. 10 Satz 5 ErbStR), und um wie viel die Anteile genau mehr wert werden. Das Programm rechnet mit dem Kind, nennt eine Spanne und zeigt die andere Steuer daneben.
+- Haus der Eltern: Ob die Befreiung für Geschenke (§ 3 Nr. 2 GrEStG) gilt, wenn Eltern ohne Anteile das Haus ohne Preis an die Firma geben. Der Bundesfinanzhof hat sie nur für Gesellschafter abgelehnt (II R 63/05). Das Programm rechnet mit Grunderwerbsteuer.
+- Haus der Eltern: Ob Eltern oder Kind den Gewinn nach § 23 Abs. 1 Satz 5 Nr. 2 EStG versteuern, wenn die Eltern keine Anteile haben, ob § 7 Abs. 1 Satz 5 EStG dann die Abschreibung der Firma kürzt und ob die Urkunde des Notars die Anzeige der Schenkung an das Kind ersetzt.
 - Projektvergleich: Beiträge zur Kranken- und Pflegeversicherung auf Gewinn, Gehalt und Ausschüttung. Sie hängen von der Einstufung durch die Krankenkasse ab und stehen beim Ergebnis als offen.
 - Projektvergleich: Ob das Finanzamt Verluste am Anfang anerkennt, ob ein freier Beruf vorliegt und ob ein Gehalt oder Preis angemessen ist. Das Programm nimmt die Angaben aus der Datei.
 - Immobilienvergleich: Der Satz der Grunderwerbsteuer kommt aus der Datei. Die Sätze der Länder kennt der Immobilienkauf.

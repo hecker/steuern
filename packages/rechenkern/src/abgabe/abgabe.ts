@@ -8,6 +8,7 @@ import { FINANZIERUNG_FORMAT } from "../finanzierungsvergleich/format.ts";
 import { AUSZAHLUNGSVERGLEICH_FORMAT } from "../auszahlungsvergleich/format.ts";
 import { AKTIENVERGLEICH_FORMAT } from "../aktienvergleich/format.ts";
 import { FERIENWOHNUNGSVERGLEICH_FORMAT } from "../ferienwohnungsvergleich/format.ts";
+import { HAUSUEBERTRAGUNG_FORMAT } from "../hausuebertragung/format.ts";
 import { PROJEKTVERGLEICH_FORMAT } from "../projektvergleich/format.ts";
 import { IMMOBILIENVERGLEICH_FORMAT } from "../immobilienvergleich/format.ts";
 import { ALTERSVORSORGE_FORMAT } from "../altersvorsorgedepot/format.ts";
@@ -121,6 +122,7 @@ const NICHT_PRUEFBAR: Readonly<Record<string, string>> = {
   [DATEV_ZUORDNUNG_FORMAT]: "Die Zuordnung der Konten ist nur zum Lesen der Buchungen der Kanzlei. Dafür gibt es nichts abzugeben.",
   [AUSZAHLUNGSVERGLEICH_FORMAT]: "Der Auszahlungsvergleich ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
   [AKTIENVERGLEICH_FORMAT]: "Der Aktienvergleich ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
+  [HAUSUEBERTRAGUNG_FORMAT]: "Der Vergleich für das Haus der Eltern ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
   [FINANZIERUNG_FORMAT]: "Der Vergleich für Geld von den Eltern ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
   [PROJEKTVERGLEICH_FORMAT]: "Der Projektvergleich ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
   [IMMOBILIENVERGLEICH_FORMAT]: "Der Immobilienvergleich ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",

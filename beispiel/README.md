@@ -57,6 +57,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `erbfall-ausland-2026.json` | Ehefrau erbt Geld und ein Ferienhaus in Spanien, mit Witwenrente und Steuer in Spanien |
 | `erbfall-firmenanteil-2025.json` | Ehefrau erbt von ihrem Mann eine GmbH, Geld und Hausrat, mit Zugewinnausgleich |
 | `finanzierungsvergleich-2027.json` | Eltern geben 100.000 € für die Holding ihres Kindes: vier Wege, einer der Freibeträge ist fast verbraucht |
+| `hausuebertragung-2027.json` | Vermietetes Haus der Eltern für 1 Million €: an das Kind oder in dessen GmbH, geschenkt oder für 500.000 €, mit Rückkauf nach zehn Jahren |
 | `verspaetet-2024.json` | Illustratorin ohne Steuererklärung 2024, vom Finanzamt geschätzt, dazu eine zu spät gezahlte Umsatzsteuer |
 | `auskunft-2027.json` | Musiklehrerin fragt das Finanzamt vorher, ob ihr Unterricht an Schulen steuerfrei ist. Ihre Ansicht ist erfunden und kein Rat |
 | `anmeldung-2027.json` | Keramikladen meldet sich beim Finanzamt an und braucht eine USt-IdNr. |
@@ -292,6 +293,14 @@ Der [Alterseinkünfte-Rechner](https://www.lfst.bayern.de/steuerinfos/steuerbere
 **Aktienvergleich 2027:** Kurs und Dividende sind erfundene Annahmen, keine Vorhersage. Die Holding zahlt weniger Steuern, hat aber Kosten, und die Ausschüttung am Ende kostet noch einmal Steuer.
 
 **Geld von den Eltern 2027:** Zins, Gewinn und Steuersätze sind erfundene Annahmen. Der Vater hat 2021 schon 390.000 € verschenkt. Mit 40.000 € dazu sind es 30.000 € über dem Freibetrag, 7 % davon sind **2.100 €**. Ob er dem Kind nahesteht, ist unklar. Deshalb zählt bei ihm die höhere Steuer auf die Zinsen: 8.000 × 30 % = **2.400 €**.
+
+**Haus der Eltern 2027:** Werte, Miete und Steuersätze sind erfundene Annahmen. Ein vermietetes Haus, Marktwert 1.000.000 €, Wert für das Finanzamt 900.000 €, 2019 gekauft.
+
+- Schenkung an das Kind: je Elternteil 450.000 × 90 % = 405.000 €, minus Freibetrag 400.000 = 5.000 € × 7 % = 350 €. Beide zusammen **700 €**.
+- An die Firma, ohne Preis, höchstens: je Elternteil 500.000 − 400.000 = 100.000 € × 11 % = 11.000 €. Zusammen **22.000 €**.
+- Mindestens: 900.000 − 58.500 Grunderwerbsteuer = 841.500 €, je Elternteil 420.750 €. Minus Freibetrag, abgerundet 20.700 € × 7 % = 1.449 €. Zusammen **2.898 €**. Auch das ist mehr als 700 €, der Weg über die Firma senkt die Schenkungsteuer hier also nicht.
+- Grunderwerbsteuer in Nordrhein-Westfalen: 900.000 × 6,5 % = **58.500 €**.
+- Einkommensteuer der Eltern: 1.000.000 − (600.000 − 57.600) = 457.600 € Gewinn. Mit 42 % sind das **192.192 €**, weil seit dem Kauf noch keine zehn Jahre um sind.
 
 **Auszahlungsvergleich 2027:** Alle Angaben sind erfundene Annahmen. Die Steuern der Firma auf 60.000 €: Körperschaftsteuer 9.000 €, Soli 495 €, Gewerbesteuer 2.100 × 400 % = 8.400 €, zusammen 17.895 €. Es bleiben 42.105 €.
 
